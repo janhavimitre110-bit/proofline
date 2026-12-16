@@ -24,3 +24,12 @@ POST /locate accepts the same fields as /triage. Try the following synthetic rep
     {"title":"Crash","body":"Traceback (most recent call last):\n  File \"app/triage.py\", line 4, in classify"}
 
 The deepest matching frame points to a candidate function in this checkout's app/*.py files. A null location means no match. Source versions can differ, and a stack frame alone cannot prove the root cause.
+
+## Gemini analysis
+Install requirements and put GEMINI_API_KEY in the ignored .env file beside this README. Set GEMINI_MODEL if your project needs a different structured-output model. The default is gemini-3.1-flash-lite. Restart Uvicorn after changes. Existing environment variables take precedence.
+
+POST /analyze sends the submitted title and body to Google. Use sanitized sample data only. Keep the unauthenticated server on localhost. Check your project's quota and billing before use. Other routes work without Gemini.
+
+    {"title":"Checkout crashes","body":"A 100% coupon on a 500 rupee order triggers ZeroDivisionError. Expected total is zero."}
+
+The response includes the local category and location plus an unverified hypothesis, suggested fix and regression test. No code is applied or executed. A 429 indicates quota or rate limiting, 502 an unusable response, 503 configuration or availability problems and 504 a timeout.

@@ -11,3 +11,6 @@ Developer screenshot showed the traceback assertion failing. Codex verified 6 pa
 
 ## Traceback lookup
 Developer Swagger screenshot confirmed HTTP 200 for psf/requests issue 1. Codex GPT-6 (effort unavailable) used Python AST for local frame matching to avoid spending model calls on explicit line numbers. python -m pytest -q went from 6 failed and 14 passed to 20 passed with one warning. Synthetic paths cover Windows, relative paths and mismatched frames. Remote source lookup remains future work.
+
+## Gemini analysis
+Codex GPT-6, effort unavailable. Built an opt-in structured response endpoint, keeping local triage independent of provider availability. python -m pytest -q produced 9 failures and 20 passes before implementation, then 29 passes and one Starlette deprecation warning. Provider responses were mocked to avoid consuming quota or exposing keys. No live Gemini result or cost measured.

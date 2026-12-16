@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.triage import classify
 from app.locator import locate
+from app.analysis import diagnose
 
 app = FastAPI(title="Proofline", version="0.1.0")
 
@@ -60,3 +61,9 @@ def github_issue(
 def locate_issue(issue: Issue):
     """Find the innermost matching frame in Proofline's own app package."""
     return {**triage(issue), "location": locate(issue.body)}
+
+
+@app.post("/analyze")
+def analyze(issue: Issue):
+    """Send title and body to Google Gemini. Remove confidential information first."""
+    return {**locate_issue(issue), **diagnose(issue.title, issue.body)}

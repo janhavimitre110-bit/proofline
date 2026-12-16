@@ -8,3 +8,6 @@ For the next entry capture the prompt, actual model and effort if visible, why s
 
 ## Classification and public issue import
 Developer screenshot showed the traceback assertion failing. Codex verified 6 passing tests on 8e154c1. Added three category examples and five mocked GitHub responses. Before the route existed, four tests failed. After implementation, python -m pytest -q returned 14 passed with one deprecation warning. Live check of psf/requests issue 1 returned Cookie support? and needs_review. Codex GPT-6, effort unavailable. Classification uses local rules.
+
+## Traceback lookup
+Developer Swagger screenshot confirmed HTTP 200 for psf/requests issue 1. Codex GPT-6 (effort unavailable) used Python AST for local frame matching to avoid spending model calls on explicit line numbers. python -m pytest -q went from 6 failed and 14 passed to 20 passed with one warning. Synthetic paths cover Windows, relative paths and mismatched frames. Remote source lookup remains future work.

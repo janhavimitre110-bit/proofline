@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.triage import classify
+from app.locator import locate
 
 app = FastAPI(title="Proofline", version="0.1.0")
 
@@ -53,3 +54,9 @@ def github_issue(
     except (httpx.HTTPError, ValueError, KeyError):
         raise HTTPException(502, "Unable to read GitHub issue")
     return {**triage(issue), "source": url}
+
+
+@app.post("/locate")
+def locate_issue(issue: Issue):
+    """Find the innermost matching frame in Proofline's own app package."""
+    return {**triage(issue), "location": locate(issue.body)}

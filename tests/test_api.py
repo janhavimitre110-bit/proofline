@@ -20,7 +20,7 @@ def test_invalid_issue(issue):
     assert client.post("/triage", json=issue).status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason="First feature: classify Python tracebacks")
+
 def test_traceback():
     issue = {"title": "Checkout fails", "body": "Traceback (most recent call last):\nValueError: invalid coupon"}
     assert client.post("/triage", json=issue).json()["category"] == "python_error"

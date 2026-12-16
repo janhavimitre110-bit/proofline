@@ -1,4 +1,24 @@
 def classify(title: str, body: str) -> str:
-    """Return the category of a validated issue."""
-    # Your first feature: detect Python tracebacks in the body.
+    """Classify bug reports based on their content."""
+
+    text = f"{title} {body}".lower()
+
+    if "traceback (most recent call last)" in text:
+        return "python_error"
+
+    if any(word in text for word in [
+        "timeout", "connection refused", "network error"
+    ]):
+        return "network_error"
+
+    if any(word in text for word in [
+        "button", "layout", "alignment", "css"
+    ]):
+        return "ui_bug"
+
+    if any(word in text for word in [
+        "slow", "memory leak", "high cpu"
+    ]):
+        return "performance_issue"
+
     return "needs_review"

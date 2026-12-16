@@ -23,3 +23,20 @@ def test_invalid_input():
 def test_division_report():
     issue = {"title": "Checkout", "body": "ZeroDivisionError: division by zero"}
     assert client.post("/triage", json=issue).json()["category"] == "python_error"
+
+
+def test_repair():
+    from app.reproduce import fixture
+    before = fixture.read_bytes()
+    result = client.post("/repair", json={"amount": 500, "discount": 100}).json()
+    assert result["verified"] and result["reproduced"]
+    assert "ZeroDivisionError" in result["log"]
+    assert "4 passed" in result["after"]
+    assert "+    share =" in result["patch"]
+    assert fixture.read_bytes() == before
+
+
+def test_no_unnecessary_patch():
+    result = client.post("/repair", json={"amount": 500, "discount": 25}).json()
+    assert not result["reproduced"] and not result["verified"]
+    assert result["patch"] is None

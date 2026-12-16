@@ -38,3 +38,6 @@ The response includes the local category and location plus an unverified hypothe
 POST /reproduce with {"amount":500,"discount":100} to generate and run a pytest case for the bundled demo. Amount is in rupees and discount is a percentage. Try 25 instead of 100 for a passing control. Read test and log together. Reproduced means the expected division error occurred. Verified stays false until a repair has been checked.
 
 This endpoint uses a deterministic template and a temporary directory. It accepts only integers and runs the trusted example. It does not execute AI output, clone repositories or provide a Docker sandbox. Keep the API local.
+
+## Verify a checkout repair
+POST /repair with {"amount":500,"discount":100}. Three controls run first. The generated test must reproduce ZeroDivisionError before a fixed rule guards the zero denominator in a temporary copy. For this example a free order has zero allocated share. Review the unified diff in patch and compare log with after. Verification covers the generated total assertion and three controls only. The original fixture stays buggy for repeated demos. A 25% discount produces no patch.

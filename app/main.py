@@ -80,3 +80,9 @@ class CheckoutCase(BaseModel):
 def reproduce_checkout(case: CheckoutCase):
     """Run one generated regression test against the bundled checkout demo."""
     return reproduce(case.amount, case.discount)
+
+
+@app.post("/repair")
+def repair_checkout(case: CheckoutCase):
+    """Propose a diff only after reproducing the demo crash and passing the checkout suite."""
+    return reproduce(case.amount, case.discount, repair=True)

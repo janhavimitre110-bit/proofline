@@ -18,3 +18,6 @@ Codex GPT-6, effort unavailable. Built an opt-in structured response endpoint, k
 ## Checkout reproduction
 The developer's Swagger screenshot shows HTTP 200 from /analyze with gemini-3.1-flash-lite. The suggested cause was hypothetical. The report lacked a traceback and the classifier missed ZeroDivisionError. Codex GPT-6 (effort unavailable) added a classifier regression and a separate trusted demo with a zero-total allocation bug. The demo tests the failure pattern independently of Gemini.
 Cloud python -m pytest -q moved from 4 failed and 29 passed to 33 passed with one deprecation warning. A 500 rupee basket failed at 100% off and passed at 25%. The reproduction uses no model calls. No patch has been verified.
+
+## Checkout repair
+The developer's screenshot showed a passing 25% control at 37,500 paise. Codex GPT-6 (effort unavailable) added tests before the route. Cloud python -m pytest -q went from 2 failed and 33 passed to 35 passed with one warning. A deterministic guard fixed the 100% crash in a temporary copy. The 25% case skipped repair. No model runs during this demo.

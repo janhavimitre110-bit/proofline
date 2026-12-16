@@ -15,5 +15,5 @@ Open http://127.0.0.1:8000/docs and try POST /triage with the example below.
 
     {"title":"Checkout fails","body":"Traceback (most recent call last):\nValueError: invalid coupon"}
 
-## First exercise
-Remove the xfail decorator above test_traceback in tests/test_api.py. Run the tests to see the failure. Update classify in app/triage.py so a Python traceback header anywhere in the body yields python_error. Preserve needs_review for ordinary reports. Run the tests again and record the outcome.
+## Public GitHub issues
+Try GET /github/psf/requests/issues/1 in Swagger. The reader uses anonymous GitHub API access and returns the title, category and source. Pull requests are rejected. Keyword matching can miss context.

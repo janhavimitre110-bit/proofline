@@ -5,3 +5,6 @@ Codex (GPT-6, reasoning setting unavailable) scaffolded FastAPI validation and a
 Cloud Python 3.12, python -m pytest -q — five passed and one expected failure. A Starlette warning flags future HTTP client compatibility. The traceback example still returns needs_review.
 
 For the next entry capture the prompt, actual model and effort if visible, why selected, test output before and after, personal edits and commit ID.
+
+## Classification and public issue import
+Developer screenshot showed the traceback assertion failing. Codex verified 6 passing tests on 8e154c1. Added three category examples and five mocked GitHub responses. Before the route existed, four tests failed. After implementation, python -m pytest -q returned 14 passed with one deprecation warning. Live check of psf/requests issue 1 returned Cookie support? and needs_review. Codex GPT-6, effort unavailable. Classification uses local rules.

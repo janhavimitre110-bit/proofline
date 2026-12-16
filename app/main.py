@@ -1,3 +1,6 @@
+import httpx
+from fastapi import HTTPException, Path
+from pydantic import ValidationError
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -20,3 +23,33 @@ def health():
 @app.post("/triage")
 def triage(issue: Issue):
     return {"title": issue.title, "category": classify(issue.title, issue.body)}
+
+
+@app.get("/github/{owner}/{repo}/issues/{number}")
+def github_issue(
+    owner: str = Path(pattern=r"^[A-Za-z0-9-]{1,39}$"),
+    repo: str = Path(pattern=r"^[A-Za-z0-9_.-]{1,100}$"),
+    number: int = Path(gt=0),
+):
+    if repo in {".", ".."}:
+        raise HTTPException(422, "Invalid repository")
+    url = f"https://api.github.com/repos/{owner}/{repo}/issues/{number}"
+    try:
+        response = httpx.get(url, timeout=8)
+        if response.status_code == 404:
+            raise HTTPException(404, "Public issue unavailable")
+        if response.status_code == 429 or response.headers.get("x-ratelimit-remaining") == "0" and response.status_code == 403:
+            raise HTTPException(429, "GitHub rate limit reached")
+        if response.status_code != 200:
+            raise HTTPException(502, "GitHub request failed")
+        data = response.json()
+        if not isinstance(data, dict):
+            raise ValueError
+        if "pull_request" in data:
+            raise HTTPException(422, "Choose an issue instead of a pull request")
+        issue = Issue(title=data["title"], body=data.get("body") or "")
+    except ValidationError:
+        raise HTTPException(422, "Issue exceeds input limits or has invalid fields")
+    except (httpx.HTTPError, ValueError, KeyError):
+        raise HTTPException(502, "Unable to read GitHub issue")
+    return {**triage(issue), "source": url}

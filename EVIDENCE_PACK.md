@@ -14,3 +14,7 @@ Developer Swagger screenshot confirmed HTTP 200 for psf/requests issue 1. Codex 
 
 ## Gemini analysis
 Codex GPT-6, effort unavailable. Built an opt-in structured response endpoint, keeping local triage independent of provider availability. python -m pytest -q produced 9 failures and 20 passes before implementation, then 29 passes and one Starlette deprecation warning. Provider responses were mocked to avoid consuming quota or exposing keys. No live Gemini result or cost measured.
+
+## Checkout reproduction
+The developer's Swagger screenshot shows HTTP 200 from /analyze with gemini-3.1-flash-lite. The suggested cause was hypothetical. The report lacked a traceback and the classifier missed ZeroDivisionError. Codex GPT-6 (effort unavailable) added a classifier regression and a separate trusted demo with a zero-total allocation bug. The demo tests the failure pattern independently of Gemini.
+Cloud python -m pytest -q moved from 4 failed and 29 passed to 33 passed with one deprecation warning. A 500 rupee basket failed at 100% off and passed at 25%. The reproduction uses no model calls. No patch has been verified.

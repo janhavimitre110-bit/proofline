@@ -3,7 +3,7 @@ def classify(title: str, body: str) -> str:
 
     text = f"{title} {body}".lower()
 
-    if "traceback (most recent call last)" in text:
+    if "traceback (most recent call last)" in text or "zerodivisionerror" in text:
         return "python_error"
 
     if any(word in text for word in [

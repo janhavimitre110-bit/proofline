@@ -33,3 +33,8 @@ POST /analyze sends the submitted title and body to Google. Use sanitized sample
     {"title":"Checkout crashes","body":"A 100% coupon on a 500 rupee order triggers ZeroDivisionError. Expected total is zero."}
 
 The response includes the local category and location plus an unverified hypothesis, suggested fix and regression test. No code is applied or executed. A 429 indicates quota or rate limiting, 502 an unusable response, 503 configuration or availability problems and 504 a timeout.
+
+## Reproduce a checkout crash
+POST /reproduce with {"amount":500,"discount":100} to generate and run a pytest case for the bundled demo. Amount is in rupees and discount is a percentage. Try 25 instead of 100 for a passing control. Read test and log together. Reproduced means the expected division error occurred. Verified stays false until a repair has been checked.
+
+This endpoint uses a deterministic template and a temporary directory. It accepts only integers and runs the trusted example. It does not execute AI output, clone repositories or provide a Docker sandbox. Keep the API local.

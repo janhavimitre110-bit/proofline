@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.triage import classify
 from app.locator import locate
 from app.analysis import diagnose
+from app.reproduce import reproduce
 
 app = FastAPI(title="Proofline", version="0.1.0")
 
@@ -67,3 +68,15 @@ def locate_issue(issue: Issue):
 def analyze(issue: Issue):
     """Send title and body to Google Gemini. Remove confidential information first."""
     return {**locate_issue(issue), **diagnose(issue.title, issue.body)}
+
+
+class CheckoutCase(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    amount: int = Field(gt=0, le=1000000, examples=[500], description="Whole rupees")
+    discount: int = Field(ge=0, le=100, examples=[100], description="Percentage")
+
+
+@app.post("/reproduce")
+def reproduce_checkout(case: CheckoutCase):
+    """Run one generated regression test against the bundled checkout demo."""
+    return reproduce(case.amount, case.discount)

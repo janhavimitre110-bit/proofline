@@ -37,7 +37,18 @@ The response includes the local category and location plus an unverified hypothe
 ## Reproduce a checkout crash
 POST /reproduce with {"amount":500,"discount":100} to generate and run a pytest case for the bundled demo. Amount is in rupees and discount is a percentage. Try 25 instead of 100 for a passing control. Read test and log together. Reproduced means the expected division error occurred. Verified stays false until a repair has been checked.
 
-This endpoint uses a deterministic template and a temporary directory. It accepts only integers and runs the trusted example. It does not execute AI output, clone repositories or provide a Docker sandbox. Keep the API local.
+This endpoint uses a deterministic template and a temporary directory. It accepts only integers and runs the trusted example. It does not execute AI output or clone repositories. Docker mode is optional. Keep the API local.
 
 ## Verify a checkout repair
 POST /repair with {"amount":500,"discount":100}. Three controls run first. The generated test must reproduce ZeroDivisionError before a fixed rule guards the zero denominator in a temporary copy. For this example a free order has zero allocated share. Review the unified diff in patch and compare log with after. Verification covers the generated total assertion and three controls only. The original fixture stays buggy for repeated demos. A 25% discount produces no patch.
+
+## Docker test isolation
+Start Docker Desktop with Linux containers. Stop Uvicorn and run from the repository root in PowerShell.
+
+    docker build -t proofline-runner:1 sandbox
+    $env:PROOFLINE_RUNNER = "docker"
+    .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+
+Check the runner field of /repair and /reproduce. For a persistent choice set PROOFLINE_RUNNER=docker in .env and restart. Default local mode requires no Docker. Docker mode returns an error when unavailable and never retries locally.
+
+Each pytest stage receives the fixture and selected tests over stdin in a fresh non-root Linux container without networking or host mounts. The root filesystem is read-only, with scratch space in /tmp. Resource flags require support from the daemon. Only the trusted demo is supported. Keep the API local and never expose the Docker socket.

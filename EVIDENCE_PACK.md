@@ -21,3 +21,6 @@ Cloud python -m pytest -q moved from 4 failed and 29 passed to 33 passed with on
 
 ## Checkout repair
 The developer's screenshot showed a passing 25% control at 37,500 paise. Codex GPT-6 (effort unavailable) added tests before the route. Cloud python -m pytest -q went from 2 failed and 33 passed to 35 passed with one warning. A deterministic guard fixed the 100% crash in a temporary copy. The 25% case skipped repair. No model runs during this demo.
+
+## Docker runner
+The Windows Swagger screenshot showed 3 passing controls, one reproduced ZeroDivisionError and 4 passing tests after repair in local mode. Codex GPT-6 (effort unavailable) added two failing checks for unavailable Docker and invalid runner settings. Cloud python -m pytest -q passed 37 tests locally and 37 with PROOFLINE_RUNNER=docker using a built Linux runner. Both reported the Starlette test client warning. The rootless cloud daemon lacks cgroup support, so resource limits were requested but enforcement is unverified. Windows Docker Desktop remains untested.

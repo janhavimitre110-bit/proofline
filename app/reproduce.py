@@ -1,5 +1,6 @@
 """Only run the reviewed checkout fixture with validated integer arguments."""
 import difflib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -37,7 +38,7 @@ def reproduce(amount: int, discount: int, *, repair=False):
                           and "FAILED test_checkout.py::test_total - ZeroDivisionError" in run.stdout)
             if run.returncode and not reproduced:
                 raise HTTPException(500, "Unexpected test failure. Check the demo fixture and pytest.")
-            result = dict(fixture="examples/checkout.py", test=test, log=run.stdout,
+            result = dict(runner=_runner(), fixture="examples/checkout.py", test=test, log=run.stdout,
                           reproduced=reproduced, verified=False)
             if repair:
                 result.update(baseline=baseline.stdout, patch=None, after=None)
@@ -51,6 +52,8 @@ def reproduce(amount: int, discount: int, *, repair=False):
 
 
 def _run(folder, *targets):
+    if _runner() == "docker":
+        return _docker(folder, targets)
     env = {k: os.environ[k] for k in ("PATH", "SYSTEMROOT", "TEMP", "TMP") if k in os.environ}
     env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
     return subprocess.run(
@@ -87,3 +90,32 @@ def _verify(folder):
         "a/examples/checkout.py", "b/examples/checkout.py",
     ))
     return dict(after=check.stdout, verified=passed, patch=patch if passed else None)
+
+
+def _runner():
+    name = os.getenv("PROOFLINE_RUNNER", "local")
+    if name not in {"local", "docker"}:
+        raise HTTPException(503, "PROOFLINE_RUNNER must be local or docker")
+    return name
+
+
+def _docker(folder, targets):
+    files = {name: (folder / name).read_text(encoding="utf-8")
+             for name in ("checkout.py", *targets)}
+    command = [
+        "docker", "run", "--rm", "-i", "--pull=never", "--network=none",
+        "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=32m",
+        "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--memory=256m", "--cpus=1", "--pids-limit=64",
+        "proofline-runner:1", *targets,
+    ]
+    try:
+        run = subprocess.run(command, input=json.dumps(files), capture_output=True,
+                             text=True, timeout=35)
+    except OSError:
+        raise HTTPException(503, "Docker CLI unavailable") from None
+    if run.returncode == 124:
+        raise HTTPException(504, "Container test timed out")
+    if run.returncode not in (0, 1) or not run.stdout.strip():
+        raise HTTPException(503, "Check Docker and the proofline-runner:1 image")
+    return run

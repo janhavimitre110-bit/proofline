@@ -61,6 +61,7 @@ article{box-shadow:0 8px 30px #24356a08}
 #change{min-height:0}
 :focus-visible{outline:3px solid #7465db;outline-offset:3px}
 @media(max-width:600px){#modes button{font-size:13px;padding:9px}#truth td,#truth th{padding:6px;font-size:12px}nav{padding:12px 0}}
+#fields{min-width:0}#exports hr{border:0;border-top:1px solid #e3e6ef;margin:20px 0}#matchCount{color:#5141c0}
 </style>
 <header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5745d9"/><path d="M8 18l7 7 13-15M8 11l5 5" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Proofline</strong>
 <a href="/docs">API docs</a><a href="https://github.com/janhavimitre110-bit/proofline/pull/1">Draft PR #1 ↗</a></nav></header>
@@ -125,7 +126,9 @@ article{box-shadow:0 8px 30px #24356a08}
 <div id="labView">
 <h1>Repair lab</h1><p>Choose a Python example, reproduce the failure and compare the fix against three controls.</p>
 <section><article><h2>Test case</h2>
-<form id="form"><fieldset style="border:0;margin:0;padding:0" id="fields">
+<form id="form"><fieldset disabled style="border:0;margin:0;padding:0" id="fields">
+<label>Find a scenario<input type="search" id="findCase" placeholder="Try CSV, rounding, API…" autocomplete="off"></label>
+<small id="matchCount" role="status">Loading scenarios…</small>
 <label>Scenario<select id="scenario"><option value="checkout">01 · Checkout discount</option><option value="expiry">02 · Token expiry</option><option value="calendar">03 · Leap day</option></select></label>
 <code id="file"></code><p id="brief"></p>
 <div id="basket"><label>Order value (₹)<input id="amount" type="number" required min="1" max="1000000" value="500"></label>
@@ -134,7 +137,11 @@ article{box-shadow:0 8px 30px #24356a08}
 <p id="hint"></p><button id="go">Run repair →</button></fieldset></form></article>
 <article><div class="row"><h2 style="margin:0 auto 0 0">Run evidence</h2><span id="status" role="status"></span></div>
 <div id="steps"></div><div id="tabs"></div><pre id="output"></pre>
-<div class="row"><small id="meta"></small><a id="download" download="proofline-run.json" hidden>Download JSON ↓</a></div></article></section>
+<div class="row"><small id="meta"></small><a id="download" download="proofline-run.json" hidden>Download JSON ↓</a></div>
+<div id="exports" hidden><hr><div class="row">
+<a id="moduleFile" download="checkout.py">Fixed module ↓</a>
+<a id="suiteFile" download="test_checkout.py">All four tests ↓</a></div>
+<small>Save both files in a new folder and run python -m pytest.</small></div></article></section>
 <footer><small>Demo only · Changes run in a temporary copy. Draft publishing is available for checkout via the CLI.</small></footer></div></main>
 <script>
 const $=id=>document.getElementById(id)
@@ -162,18 +169,64 @@ function render(status,values,views,meta,style=''){
  }
  show(Object.keys(data)[0])
 }
+const catalog = new Map()
+const originals = Array.from($('scenario').options, option=>({
+ id:option.value, title:option.text, group:'Original demos', description:''
+}))
+function filterCases(){
+ const query=$('findCase').value.toLowerCase().trim()
+ const previous=$('scenario').value
+ const matches=[...originals,...catalog.values()].filter(item=>
+  [item.id,item.title,item.group,item.description].join(' ').toLowerCase().includes(query))
+ $('scenario').replaceChildren()
+ const groups=new Map()
+ for(const item of matches){
+  if(!groups.has(item.group)){
+   const group=document.createElement('optgroup')
+   group.label=item.group
+   groups.set(item.group,group)
+   $('scenario').append(group)
+  }
+  groups.get(item.group).append(new Option(item.title,item.id))
+ }
+ if(matches.some(c=>c.id===previous))$('scenario').value=previous
+ $('matchCount').textContent=matches.length+' of '+(catalog.size+originals.length)+' scenarios'
+ $('go').disabled=!matches.length
+ $('scenario').disabled=!matches.length
+ if(!matches.length)$('scenario').append(new Option('No matches',''))
+ reset()
+}
+$('findCase').oninput=filterCases
+async function discover(){
+ try{
+  const items=await requestJSON('/scenarios')
+  for(const item of items)catalog.set(item.id,item)
+  filterCases()
+ }catch{
+  $('matchCount').textContent='Extra cases unavailable. Reload to retry.'
+ }finally{$('fields').disabled=false}
+}
 function reset(){
  const scenario=$('scenario').value
- $('file').textContent='examples/'+scenario+'.py'
+ $('exports').hidden=true
+ if(!scenario){
+  $('brief').textContent='Clear the search or try another keyword.'
+  $('file').textContent=$('hint').textContent=''
+  $('basket').hidden=$('download').hidden=true
+  render('No match',['—','—','—'],{Guide:'Try a category such as commerce or text.'},'')
+  return
+ }
+ const entry=catalog.get(scenario)
+ $('file').textContent=entry?entry.group+' / '+entry.id:'examples/'+scenario+'.py'
  $('basket').hidden=scenario!=='checkout'
  $('amount').disabled=$('discount').disabled=scenario!=='checkout'
- $('brief').textContent={checkout:'',expiry:'A token still works at its 60-second expiry. Check the exact second it must expire.',calendar:'February 29 is rejected in a leap year. Check whether the last day is included.'}[scenario]
+ $('brief').textContent=entry?.description??{checkout:'',expiry:'A token still works at its 60-second expiry. Check the exact second it must expire.',calendar:'February 29 is rejected in a leap year. Check whether the last day is included.'}[scenario]
  if(url)URL.revokeObjectURL(url)
  $('download').hidden=true
- $('hint').textContent=$('method').value==='/repair'?(scenario==='checkout'?'Try 25% for a passing control.':'No model call. Change one comparison.'):'Sends sample source and failure logs to Google. Uses Gemini quota.'
+ $('hint').textContent=entry?($('method').value==='/repair'?'Check a reviewed local fix against four tests.':'Gemini selects a reviewed option. Sends sample code and examples to Google. Requires Docker and quota.'):$('method').value==='/repair'?(scenario==='checkout'?'Try 25% for a passing control.':'No model call. Change one comparison.'):'Sends sample source and failure logs to Google. Uses Gemini quota.'
  render('Ready',['—','—','—'],{Guide:'01   Check three existing controls.\n\n02   Run the selected regression test.\n\n03   If the bug appears, test a proposed fix.\n\n04   Review the diff and test logs.'},'Waiting for a run')
 }
-reset();$('form').oninput=reset
+discover();$('form').oninput=reset
 $('form').onsubmit=async event=>{
  event.preventDefault();reset();$('fields').disabled=true
  const scenario=$('scenario').value
@@ -191,11 +244,17 @@ $('form').onsubmit=async event=>{
  const elapsed_ms=Math.round(performance.now()-started)
  const views={}
  if(r.patch)views.Patch=r.patch
+ if(r.suite)views.Suite=r.suite
+ if(r.fixed){
+  $('exports').hidden=false
+  $('moduleFile').href='data:text/plain;charset=utf-8,'+encodeURIComponent(r.fixed)
+  $('suiteFile').href='data:text/plain;charset=utf-8,'+encodeURIComponent(r.suite)
+ }
  views.Test=r.test;views.Logs=[r.baseline,r.log,r.after].filter(Boolean).join('\n')
  if(r.usage)views.Usage=usageText(r.usage)
  if(r.review)views.Review=JSON.stringify(r.review,null,2)
  if(r.draft)views['PR preview']=r.draft.body
- render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?(checkout?'Crash found':'Wrong result'):'Passed',summary(r.after)],views,(elapsed_ms/1000).toFixed(2)+' s · '+r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
+ render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?(checkout||/ZeroDivisionError|IndexError/.test(r.log)?'Crash found':'Wrong result'):'Passed',summary(r.after)],views,(elapsed_ms/1000).toFixed(2)+' s · '+r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
  url=URL.createObjectURL(new Blob([JSON.stringify({input,elapsed_ms,...r},null,2)],{type:'application/json'}))
  $('download').href=url;$('download').hidden=false
  }catch(e){render('Stopped',['—','—','—'],{Error:e.message},'Check your server configuration','error')}
@@ -226,7 +285,7 @@ async function loadRuns(){
   for(const r of rows){
    const tr=list.insertRow()
    const values=[new Date(r.created.replace(' ','T')+'Z').toLocaleString(),
-    {checkout:'Checkout',expiry:'Token expiry',calendar:'Leap day'}[r.scenario],
+    catalog.get(r.scenario)?.title??{checkout:'Checkout',expiry:'Token expiry',calendar:'Leap day'}[r.scenario]??r.scenario,
     {verified:'Verified',no_failure:'No failure',rejected:'Rejected',error:'Error '+r.http_status}[r.status],
     r.runner||'—',r.model||(r.strategy==='rule'?'Local rule':'Gemini requested'),(r.elapsed_ms/1000).toFixed(2)+' s']
    for(const value of values)tr.insertCell().textContent=value

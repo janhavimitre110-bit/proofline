@@ -5,7 +5,19 @@ A ₹500 order works with a 25% coupon and crashes with a 100% coupon. How can a
 
 **Inspect the live example** · [Bug report #2](https://github.com/janhavimitre110-bit/proofline/issues/2) → [Docker verification](https://github.com/janhavimitre110-bit/proofline/actions/runs/50055841261) → [Draft PR #3](https://github.com/janhavimitre110-bit/proofline/pull/3) · [Codex evidence](EVIDENCE_PACK.md)
 
-Proofline can triage public GitHub issues. The Repair lab runs three bundled Python examples. Custom rule accepts your own comparison and examples. Only the checkout example supports draft publication. The app keeps the original examples intact so you can repeat the experiment.
+Proofline can triage public GitHub issues. The Repair lab runs 43 bundled Python scenarios. Custom rule accepts your own comparison and examples. Only the checkout example supports draft publication. The app keeps the original examples intact so you can repeat the experiment.
+
+## Explore the 43 scenarios
+
+In **Repair lab**, search by topic, name or symptom. Try **CSV** for a quoted comma, **mean** for an empty sample or **century** for the year 1900. Clear the search to restore the full list.
+
+![Proofline verifying the quoted CSV regression](docs/library.png)
+
+The three original scenarios cover checkout, token expiry and leap day. The [catalog](docs/scenarios.md) adds 40 more. Each new case runs three controls, reproduces one failure, and reruns all four checks on a temporary copy. Download the fixed module and suite into an empty folder and run `python -m pytest` in your activated environment.
+
+Local mode uses a reviewed solution. In Docker mode Gemini can choose between two reviewed expressions, including a constant that only fits the failure. Proofline withholds the patch if a control fails. The catalog never executes issue text or model-generated source.
+
+Use `python benchmark.py --all` to check all 43 locally with the default runner. For a subset try `python benchmark.py --case csv --case century`. With Gemini configured, select individual cases for AI comparisons. Bulk AI runs with `--all` are disabled to avoid unintended quota use.
 
 ## Try your own boundary bug
 

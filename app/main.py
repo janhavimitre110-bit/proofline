@@ -1,4 +1,4 @@
-from typing import Literal
+from app.catalog import CATALOG
 from pathlib import Path as FilePath
 from fastapi.responses import FileResponse
 import httpx
@@ -108,8 +108,10 @@ def dashboard():
 
 
 @app.post("/cases/{case}")
-def repair_boundary(case: Literal["expiry", "calendar"], ai: bool = False):
-    """Verify a comparison repair. AI mode sends the demo and failure to Google."""
+def repair_boundary(case: str, ai: bool = False):
+    """Verify a reviewed scenario. AI mode sends sample details to Google."""
+    if case not in CATALOG and case not in ("expiry", "calendar"):
+        raise HTTPException(422, "Unknown scenario")
     return record(case, ai, lambda: run_boundary(case, ai))
 
 
@@ -132,3 +134,10 @@ def repair_custom(rule: CustomRule):
         return infer(rule.source, rule.checks)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/scenarios")
+def scenarios():
+    """Discover the additional fixtures served by /cases/{case}."""
+    return [dict(id=key, title=item.title, group=item.group, description=item.description)
+            for key, item in CATALOG.items()]

@@ -87,3 +87,15 @@ The audit identified a gap between public issue triage and three preselected rep
 - [Custom rules 5d176e0](https://github.com/janhavimitre110-bit/proofline/commit/5d176e0) began with 11 failing tests. A later negative test exposed acceptance of the reserved name `__debug__`. After correction, `python -m pytest -q` passed 81 tests with two Docker skips and one warning locally.
 - Chromium checked the four dashboard views at widths 1440 and 375. Two examples left a tie. Adding 19 true selected the inclusive operator. The two browser downloads passed pytest together in a separate directory. The [walkthrough](docs/walkthrough.mp4) uses six captioned screenshots from this session.
 - [Benchmark](docs/local-results.json) from `python benchmark.py` on Python 3.12 recorded three verified repairs, zero model calls. Live Gemini timing was outside this run. The earlier dashboard observations used different conditions and cannot establish relative speed.
+
+### Scenario coverage and rejection tests
+
+The request to expand coverage exposed a gap between the three bundled examples and user-defined comparisons. Codex GPT-6 (reasoning effort unavailable) introduced a reviewed catalog, searchable by requirement, and reused the existing temporary test runner. Each case has an intended patch plus an alternative that returns the regression's expected value for every input. Control tests must reject this shortcut.
+
+Initial discovery returned HTTP 404 and the new median route failed. Exercising the full catalog caught differences in pytest failure formatting, an integer versus float median control, and CSV and JSON functions shadowing their modules. The final generated functions use a repair_ prefix.
+
+- [Local run](docs/scenario-results.json) from `python benchmark.py --all` verified 43 of 43 examples with zero provider calls.
+- [Docker sample](docs/docker-sample.json) from `python benchmark.py --case mean --case json --case casefold` with PROOFLINE_RUNNER=docker verified three of three. Runs overlapped other tests, so timings are unsuitable for speed comparisons.
+- Chromium checked search, no results, verified CSV repair, history, checkout reset and a 375-pixel layout. The CSV module and suite downloaded into a separate directory passed four tests.
+- Provider choices in rejection tests were simulated. No live Gemini quota was used. A verified result only covers the supplied examples. Draft publication remains limited to checkout.
+- Local `python -m pytest -q` passed 164 tests with two Docker-only skips and one Starlette warning. All 40 constant proposals failed verification as intended.

@@ -1,0 +1,38 @@
+[
+  {
+    "case": "mean",
+    "method": "rule",
+    "seconds": 29.867,
+    "http": 200,
+    "runner": "docker",
+    "model": null,
+    "verified": true,
+    "reproduced": true,
+    "calls": 0,
+    "tokens": 0
+  },
+  {
+    "case": "json",
+    "method": "rule",
+    "seconds": 20.073,
+    "http": 200,
+    "runner": "docker",
+    "model": null,
+    "verified": true,
+    "reproduced": true,
+    "calls": 0,
+    "tokens": 0
+  },
+  {
+    "case": "casefold",
+    "method": "rule",
+    "seconds": 21.064,
+    "http": 200,
+    "runner": "docker",
+    "model": null,
+    "verified": true,
+    "reproduced": true,
+    "calls": 0,
+    "tokens": 0
+  }
+]

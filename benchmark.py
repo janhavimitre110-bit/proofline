@@ -9,10 +9,11 @@ from time import perf_counter
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.catalog import CATALOG
 
 
-def measure(client, ai):
-    for name in ("checkout", "expiry", "calendar"):
+def measure(client, ai, names):
+    for name in names:
         start = perf_counter()
         if name == "checkout":
             response = client.post("/repair/ai" if ai else "/repair",
@@ -35,14 +36,21 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--gemini", action="store_true",
                         help="Also send sample code and test failures to Google using Gemini quota")
+    base = ["checkout", "expiry", "calendar"]
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--all", action="store_true", help="Include every catalog scenario")
+    selection.add_argument("--case", choices=base + list(CATALOG), action="append")
     args = parser.parse_args()
+    if args.all and args.gemini:
+        parser.error("Select individual AI cases with --case to limit quota use.")
+    names = base + list(CATALOG) if args.all else args.case or base
     if args.gemini and (not os.getenv("GEMINI_API_KEY") or os.getenv("PROOFLINE_RUNNER") != "docker"):
         parser.error("Set GEMINI_API_KEY and PROOFLINE_RUNNER=docker before comparing methods.")
     with TemporaryDirectory() as tmp, TestClient(app) as client:
         os.environ["PROOFLINE_DB"] = str(Path(tmp) / "benchmark.db")
-        rows = list(measure(client, False))
+        rows = list(measure(client, False, names))
         if args.gemini:
-            rows.extend(measure(client, True))
+            rows.extend(measure(client, True, names))
         print(json.dumps(rows, indent=2))
         return int(any(not row["verified"] for row in rows))
 

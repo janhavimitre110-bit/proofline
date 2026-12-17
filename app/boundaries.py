@@ -8,6 +8,8 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 
 from app.analysis import generate
+from app.catalog import CATALOG
+from app.library import check_library
 from app.reproduce import _run, _runner, slots
 
 
@@ -31,6 +33,8 @@ def run_boundary(case, ai):
         raise HTTPException(429, "Workers busy")
     try:
         with tempfile.TemporaryDirectory() as tmp:
+            if case in CATALOG:
+                return check_library(Path(tmp), case, ai)
             return _check(Path(tmp), case, ai)
     except subprocess.TimeoutExpired:
         raise HTTPException(504, "Test timed out") from None

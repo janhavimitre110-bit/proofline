@@ -11,6 +11,7 @@ from threading import BoundedSemaphore
 from fastapi import HTTPException
 
 from app.proposal import propose
+from app.review import audit, preview
 
 slots = BoundedSemaphore(2)
 fixture = Path(__file__).resolve().parents[1] / "examples" / "checkout.py"
@@ -47,9 +48,10 @@ def reproduce(amount: int, discount: int, *, repair=False, ai=False):
             result = dict(runner=_runner(), fixture="examples/checkout.py", test=test, log=run.stdout,
                           reproduced=reproduced, verified=False)
             if repair:
-                result.update(strategy="gemini" if ai else "rule", model=None, baseline=baseline.stdout, patch=None, after=None)
+                result.update(review=None, draft=None, strategy="gemini" if ai else "rule", model=None, baseline=baseline.stdout, patch=None, after=None)
                 if reproduced:
                     result.update(_verify(folder, run.stdout, ai))
+                    result["draft"] = preview(result)
             return result
     except subprocess.TimeoutExpired:
         raise HTTPException(504, "Checkout test timed out") from None
@@ -97,7 +99,10 @@ def _verify(folder, failure, ai):
         before.splitlines(True), after.splitlines(True),
         "a/examples/checkout.py", "b/examples/checkout.py",
     ))
-    return dict(model=model, after=check.stdout, verified=passed, patch=patch if passed else None)
+    review = audit(before, after, passed)
+    approved = review["approved"]
+    return dict(model=model, after=check.stdout, verified=approved, review=review,
+                patch=patch if approved else None)
 
 
 def _runner():

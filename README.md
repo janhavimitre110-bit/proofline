@@ -59,3 +59,14 @@ Keep the server on localhost. With Docker mode enabled and Gemini configured, PO
 The strategy identifies the selected route. A null model means no model proposal was used. The AI route accepts only a conditional expression using two known variables, zero, comparisons and division. It parses and reconstructs the expression before Docker tests a temporary copy. A free order must have zero total and zero share. Only a passing proposal yields a patch. A 502 can mean an invalid proposal. No rule fallback, repository write or PR occurs. This demo covers one assignment in one example. A passing suite does not establish general correctness.
 
 Run the full suite with PROOFLINE_RUNNER=docker. Two integration cases simulate Gemini replies and run the resulting changes in real containers.
+
+## Review and draft PRs
+Both repair routes return review checks and draft text after successful verification. Review checks one changed assignment, the restricted expression syntax and the checkout tests. Treat approval as limited to the bundled example.
+
+On a clean starter branch with Docker enabled, preview a fresh run locally.
+
+    .\.venv\Scripts\python.exe -m app.draft
+
+Add --ai for a new Gemini request. The default uses the local rule. Preview creates a disposable clone containing the proposed change and a new regression test. It does not push.
+
+Optional publication requires Git push access and an authenticated GitHub CLI. Running python -m app.draft --publish creates a NEW run and pushes a separate branch to janhavimitre110-bit/proofline, then opens a draft against starter. Adding --ai may produce a different patch from a prior preview. No automatic merge. Close the demo PR without merging because the reproduction suite expects the original fixture to remain broken.

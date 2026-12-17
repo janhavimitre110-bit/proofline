@@ -27,3 +27,6 @@ The Windows Swagger screenshot showed 3 passing controls, one reproduced ZeroDiv
 
 ## AI checkout proposal
 The developer's Windows screenshot confirms Docker mode on /repair with three baseline passes, a reproduced ZeroDivisionError and four passes after the rule patch. Codex GPT-6 (effort unavailable) added /repair/ai and a zero-share assertion. A nonzero constant was rejected at syntax validation, so a second wrong expression was used to test rejection by pytest. Cloud python -m pytest -q passed 43 tests with two skipped locally and all 45 with PROOFLINE_RUNNER=docker. One Starlette warning remains. The AI tests mock the model response and use real Docker. Live Gemini patch generation remains unconfirmed.
+
+## Live proposal and review
+The developer's Windows Swagger screenshot for /repair/ai showed gemini-3.1-flash-lite returning a total > 0 guard. Docker reproduced division by zero and passed four checkout checks after repair. Codex GPT-6 (effort unavailable) added deterministic review and a draft CLI. Four review tests failed before implementation. Cloud python -m pytest -q passed 49 in Docker mode before a final local refusal test was added. The local run passed 48 with two Docker-only cases skipped. A fresh Docker rule repair applied to a separate clone and its exported regression passed. Draft publication has not been tested on GitHub.

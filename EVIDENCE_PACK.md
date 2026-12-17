@@ -30,3 +30,6 @@ The developer's Windows screenshot confirms Docker mode on /repair with three ba
 
 ## Live proposal and review
 The developer's Windows Swagger screenshot for /repair/ai showed gemini-3.1-flash-lite returning a total > 0 guard. Docker reproduced division by zero and passed four checkout checks after repair. Codex GPT-6 (effort unavailable) added deterministic review and a draft CLI. Four review tests failed before implementation. Cloud python -m pytest -q passed 49 in Docker mode before a final local refusal test was added. The local run passed 48 with two Docker-only cases skipped. A fresh Docker rule repair applied to a separate clone and its exported regression passed. Draft publication has not been tested on GitHub.
+
+## Windows draft preparation
+Codex GPT-6 (effort unavailable) reproduced the Git apply error on Linux with CRLF input against an LF checkout. Sending normalized UTF-8 bytes preserved strict index matching. Both newline variants passed after the fix. Local python -m pytest -q reported 50 passed and 2 Docker-only skips. A simulated draft input with CRLF also applied to a disposable clone and its exported test passed. Native Windows confirmation pending.

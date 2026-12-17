@@ -13,8 +13,11 @@ REMOTE = f"https://github.com/{REPO}.git"
 
 
 def git(folder, *args, patch=None):
-    return subprocess.run(["git", *args], cwd=folder, input=patch, text=True,
-                          stdout=subprocess.PIPE, check=True).stdout.strip()
+    # Keep Git's LF blob format even when Windows translates text-mode stdin.
+    data = patch.replace("\r\n", "\n").encode("utf-8") if patch is not None else None
+    result = subprocess.run(["git", *args], cwd=folder, input=data,
+                            stdout=subprocess.PIPE, check=True)
+    return result.stdout.decode("utf-8").strip()
 
 
 def prepare(root, folder, result):
@@ -24,7 +27,7 @@ def prepare(root, folder, result):
     git(root, "clone", "-c", "core.autocrlf=false", "--quiet", "--no-local", "--branch", "starter", str(root), str(folder))
     git(folder, "apply", "--index", "-", patch=result["patch"])
     name = "tests/test_free_order.py"
-    with (folder / name).open("x", encoding="utf-8") as output:
+    with (folder / name).open("x", encoding="utf-8", newline="\n") as output:
         output.write(result["test"].replace("from checkout import", "from examples.checkout import"))
     git(folder, "add", name)
     if set(git(folder, "diff", "--cached", "--name-only").splitlines()) != {"examples/checkout.py", name}:

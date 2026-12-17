@@ -78,3 +78,12 @@ Windows history showed four verified repairs and a checkout control with no fail
 
 ### Label automation and live usage
 Developer screenshot shows 355 checkout tokens and 255 leap-day tokens on two Gemini calls. The token expiry rule used zero. These are runtime counts only. Codex GPT-6 (effort unavailable) added an owner-label workflow using a fixed checkout rule to avoid sending issue text or secrets to a model. Five initial routing tests failed. Cloud pytest passed 67 with two Docker-only skips. Preview with a simulated labeled issue ran real Docker tests, reproduced division by zero and passed four checks after repair. This preview preceded the live runs documented above.
+
+### Post-release improvements on starter
+
+The audit identified a gap between public issue triage and three preselected repairs. Codex GPT-6 (effort unavailable) implemented a narrow user-defined rule editor. An exhaustive search over six operators makes ambiguity measurable without transmitting source. The developer's request was to improve the project across the audit findings. No historical reasoning settings were inferred.
+
+- [CI fdb2a77](https://github.com/janhavimitre110-bit/proofline/commit/fdb2a77) ran the local tests and two Docker proposal checks on [both Python versions](https://github.com/janhavimitre110-bit/proofline/actions/runs/50060020392). Simulated responses exercise approval and rejection without quota.
+- [Custom rules 5d176e0](https://github.com/janhavimitre110-bit/proofline/commit/5d176e0) began with 11 failing tests. A later negative test exposed acceptance of the reserved name `__debug__`. After correction, `python -m pytest -q` passed 81 tests with two Docker skips and one warning locally.
+- Chromium checked the four dashboard views at widths 1440 and 375. Two examples left a tie. Adding 19 true selected the inclusive operator. The two browser downloads passed pytest together in a separate directory. The [walkthrough](docs/walkthrough.mp4) uses six captioned screenshots from this session.
+- [Benchmark](docs/local-results.json) from `python benchmark.py` on Python 3.12 recorded three verified repairs, zero model calls. Live Gemini timing was outside this run. The earlier dashboard observations used different conditions and cannot establish relative speed.

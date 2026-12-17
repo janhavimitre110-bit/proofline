@@ -5,9 +5,27 @@ A ₹500 order works with a 25% coupon and crashes with a 100% coupon. How can a
 
 **Inspect the live example** · [Bug report #2](https://github.com/janhavimitre110-bit/proofline/issues/2) → [Docker verification](https://github.com/janhavimitre110-bit/proofline/actions/runs/50055841261) → [Draft PR #3](https://github.com/janhavimitre110-bit/proofline/pull/3) · [Codex evidence](EVIDENCE_PACK.md)
 
-Proofline can triage public GitHub issues. Repair runs use three bundled Python examples. Only the checkout example supports draft publication. The app keeps the original examples intact so you can repeat the experiment.
+Proofline can triage public GitHub issues. The Repair lab runs three bundled Python examples. Custom rule accepts your own comparison and examples. Only the checkout example supports draft publication. The app keeps the original examples intact so you can repeat the experiment.
 
-## Start the v1.0.0 ZIP
+## Try your own boundary bug
+
+[Watch the 36-second walkthrough](https://github.com/janhavimitre110-bit/proofline/raw/starter/docs/walkthrough.mp4) · [Benchmark results](docs/local-results.json)
+
+Open **Custom rule**. A customer aged 18 should qualify under an inclusive minimum age policy. The function currently checks `age > 18`.
+
+| Example | What it tells us |
+| --- | --- |
+| 17 false | Customers below the threshold should fail. |
+| 18 true | The original rule fails. Both `==` and `>=` fit these two examples. |
+| 19 true | Only `>=` survives. Download the proposed rule and regression test. |
+
+![Custom rule showing how three examples select an inclusive threshold](docs/custom.png)
+
+Replace the sample with a two-line Python function that returns a comparison between its single argument and an integer constant of up to ten digits. Enter 2–50 distinct integer inputs and booleans. Proofline evaluates six comparison operators locally. It never executes submitted source. It withholds changes when the original already passes, no operator fits, or several candidates remain.
+
+The result covers the supplied examples under integer semantics. Review the downloads in an empty folder, then run `python -m pytest` with pytest installed. Custom checks stay out of server history and cannot publish a PR.
+
+## Start the ZIP
 
 Extract the archive to a writable folder and open a terminal beside `run.py`. Use Python 3.12 or 3.13 with venv and an internet connection for installation.
 
@@ -174,3 +192,13 @@ Before activation, preview an existing labeled issue on a clean starter checkout
     python -m app.automation 2
 
 Only --publish enables remote changes from this command. PR #1 is not an issue.
+
+## Compare repairs
+
+From an activated project environment run `python benchmark.py`. The command tests checkout, expiry and leap day once each, writes JSON to stdout and exits unsuccessfully if a repair fails verification. It uses temporary history. [One Linux run](docs/local-results.json) verified all three locally with zero provider calls. Timings are single observations.
+
+To compare both methods on the same Docker runner, build the image as described above, set `PROOFLINE_RUNNER=docker` and supply `GEMINI_API_KEY` privately. Run `python benchmark.py --gemini`. This sends bundled source and failure details to Google and consumes quota. Compare verification, seconds, calls and tokens per scenario. Missing usage is unknown. The comparison excludes custom rules and public issue text.
+
+## Continuous integration
+
+[CI](.github/workflows/ci.yml) runs on pushes and pull requests under Python 3.12 and 3.13. Each job runs the local suite, builds the Docker image and exercises both acceptance and rejection using simulated provider responses. Download JUnit reports under the run's Artifacts section.

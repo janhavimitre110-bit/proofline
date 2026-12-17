@@ -1,0 +1,38 @@
+[
+  {
+    "case": "checkout",
+    "method": "rule",
+    "seconds": 1.01,
+    "http": 200,
+    "runner": "local",
+    "model": null,
+    "verified": true,
+    "reproduced": true,
+    "calls": 0,
+    "tokens": 0
+  },
+  {
+    "case": "expiry",
+    "method": "rule",
+    "seconds": 0.866,
+    "http": 200,
+    "runner": "local",
+    "model": null,
+    "verified": true,
+    "reproduced": true,
+    "calls": 0,
+    "tokens": 0
+  },
+  {
+    "case": "calendar",
+    "method": "rule",
+    "seconds": 0.885,
+    "http": 200,
+    "runner": "local",
+    "model": null,
+    "verified": true,
+    "reproduced": true,
+    "calls": 0,
+    "tokens": 0
+  }
+]

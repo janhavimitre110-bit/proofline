@@ -1,4 +1,5 @@
 # Proofline
+[![CI](https://github.com/janhavimitre110-bit/proofline/actions/workflows/ci.yml/badge.svg?branch=starter)](https://github.com/janhavimitre110-bit/proofline/actions/workflows/ci.yml)
 
 A ₹500 order works with a 25% coupon and crashes with a 100% coupon. How can a reviewer tell whether a proposed fix handles both cases? Proofline puts the failing test, patch and before-and-after results together in a draft pull request.
 

@@ -5,7 +5,8 @@ import httpx
 from fastapi import HTTPException, Path
 from pydantic import ValidationError
 from fastapi import FastAPI
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictBool
+from app.custom import infer
 
 from app.triage import classify
 from app.locator import locate
@@ -15,7 +16,7 @@ from app.boundaries import run_boundary
 from app.history import recent, record
 from app.usage import track
 
-app = FastAPI(title="Proofline", version="1.0.0")
+app = FastAPI(title="Proofline", version="1.1.0")
 
 
 class Issue(BaseModel):
@@ -116,3 +117,18 @@ def repair_boundary(case: Literal["expiry", "calendar"], ai: bool = False):
 def history():
     """Return the last 100 repair attempts, newest first."""
     return recent()
+
+
+class CustomRule(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source: str = Field(max_length=500)
+    checks: list[tuple[StrictInt, StrictBool]] = Field(min_length=2, max_length=50)
+
+
+@app.post("/custom")
+def repair_custom(rule: CustomRule):
+    """Check a comparison against examples using a closed set of operators."""
+    try:
+        return infer(rule.source, rule.checks)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc

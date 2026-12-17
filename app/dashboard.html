@@ -49,14 +49,50 @@ td,th{padding:14px 10px;text-align:left;border-top:1px solid #e9eaf1}
 th{color:#606881;background:#f6f7fb;font-size:13px}
 td[data-state=verified]{color:#126449;font-weight:600}
 td[data-state=error],td[data-state=rejected]{color:#a02922}
+body{background:linear-gradient(155deg,#edf0ff,transparent 45%),#f5f7fc;min-height:100vh}
+article{box-shadow:0 8px 30px #24356a08}
+#customView textarea{display:block;width:100%;min-height:0;height:auto;font:14px/1.65 monospace;background:#f8f9fe;padding:12px;border:1px solid #cbd0e3;border-radius:8px;margin-top:6px}
+#solve{width:100%;background:#5141c0;color:white;margin-bottom:12px}
+#operators{gap:8px;margin-bottom:20px}
+#operators code{border-radius:7px;padding:7px 13px;background:#eef0f6;text-decoration:line-through}
+#operators .fits{background:#cff6e7;color:#065f46;text-decoration:none;font-weight:bold}
+#truth{width:100%;min-width:0}
+#truth .wrong{color:#9f2235;background:#fff1f1;font-weight:bold}
+#change{min-height:0}
+:focus-visible{outline:3px solid #7465db;outline-offset:3px}
+@media(max-width:600px){#modes button{font-size:13px;padding:9px}#truth td,#truth th{padding:6px;font-size:12px}nav{padding:12px 0}}
 </style>
 <header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5745d9"/><path d="M8 18l7 7 13-15M8 11l5 5" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Proofline</strong>
 <a href="/docs">API docs</a><a href="https://github.com/janhavimitre110-bit/proofline/pull/1">Draft PR #1 ↗</a></nav></header>
 <main><div class="row" id="modes">
 <button aria-pressed="true" id="lab">Repair lab</button>
+<button aria-pressed="false" id="custom">Custom rule</button>
 <button aria-pressed="false" id="issues">GitHub issue</button>
 <button aria-pressed="false" id="runs">Run history</button>
 </div>
+<div id="customView" hidden>
+<h1>Check a boundary rule</h1>
+<p>Paste a two-line Python function. Proofline compares six operators locally without executing your code.</p>
+<section><article>
+<h2>Your rule</h2>
+<label>One argument, one integer limit
+<textarea id="rule" rows="4" maxlength="500" spellcheck="false">def eligible(age):
+    return age > 18</textarea></label>
+<label>Expected results · one per line
+<textarea id="checks" rows="5" spellcheck="false">17 false
+18 true</textarea></label>
+<button id="solve">Check examples →</button>
+<small>Local only · No code sent to Gemini. Results stay out of run history.</small>
+</article><article aria-live="polite">
+<h2 id="verdict">Which comparison fits?</h2>
+<p id="reason">Check the sample, then add 19 true to see which fix survives.</p>
+<div class="row" id="operators"></div>
+<div style="overflow:auto"><table id="truth" hidden><thead><tr><th>Input</th><th>Expected</th><th>Before</th><th>After</th></tr></thead><tbody></tbody></table></div>
+<div id="proposal" hidden>
+<pre id="change"></pre>
+<div class="row"><a download="rule.py" id="ruleFile">Fixed rule ↓</a><a download="test_rule.py" id="testFile">Pytest file ↓</a></div>
+<small>Review both files in a fresh folder and run python -m pytest. Only your examples were checked here.</small></div>
+</article></section></div>
 <div id="runView" hidden>
 <h1>Run history</h1><p>Latest 100 repair attempts on this server. Times show server processing, including tests.</p>
 <article><div class="row"><strong id="counts" role="status"></strong><button id="refresh">Refresh</button>
@@ -165,13 +201,14 @@ $('form').onsubmit=async event=>{
  }catch(e){render('Stopped',['—','—','—'],{Error:e.message},'Check your server configuration','error')}
  finally{$('fields').disabled=false}
 }
-for(const mode of ['lab','issues','runs']){
+for(const mode of ['lab','custom','issues','runs']){
  $(mode).onclick=()=>{
+  $('customView').hidden=mode!=='custom'
   $('runView').hidden=mode!=='runs'
   if(mode==='runs')loadRuns()
   $('issueView').hidden=mode!=='issues'
   $('labView').hidden=mode!=='lab'
-  for(const name of ['lab','issues','runs'])$(name).setAttribute('aria-pressed',name===mode)
+  for(const name of ['lab','custom','issues','runs'])$(name).setAttribute('aria-pressed',name===mode)
  }
 }
 function usageText(calls){
@@ -272,5 +309,48 @@ $('analyze').onclick=async()=>{
   }
  }catch(e){panel.textContent=e.message}
  finally{lockIssue(false)}
+}
+function clearRule(){
+ for(const id of ['truth','proposal'])$(id).hidden=true
+ $('operators').replaceChildren()
+ $('verdict').textContent='Ready to check'
+ $('reason').textContent='Use 2–50 different integers with true or false.'
+}
+for(const id of ['rule','checks'])$(id).oninput=clearRule
+$('solve').onclick=async()=>{
+ clearRule()
+ const fields=['solve','rule','checks']
+ fields.forEach(id=>$(id).disabled=true)
+ try{
+  const checks=$('checks').value.trim().split(/\n/).map(line=>{
+   const pair=line.trim().match(/^(-?\d+)\s+(true|false)$/i)
+   if(!pair||!Number.isSafeInteger(Number(pair[1])))throw Error('Enter an integer and true or false on each line.')
+   return [Number(pair[1]),pair[2].toLowerCase()==='true']
+  })
+  if(checks.length<2||checks.length>50)throw Error('Enter 2–50 examples.')
+  const r=await requestJSON('/custom',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({source:$('rule').value,checks})})
+  $('verdict').textContent=!r.reproduced?'Already matches':r.verified?'One matching fix':r.candidates.length?'More evidence needed':'No matching operator'
+  $('reason').textContent=!r.reproduced?'No change needed.':r.verified?'The proposed comparison matches every supplied example.':r.candidates.length?'Add the expected result for '+r.probe+' to distinguish the remaining operators.':'Check your examples or revise the threshold.'
+  for(const op of ['<','<=','>','>=','==','!=']){
+   const chip=document.createElement('code')
+   chip.textContent=op
+   if(r.candidates.includes(op))chip.className='fits'
+   $('operators').append(chip)
+  }
+  $('truth').hidden=false
+  const body=$('truth').tBodies[0]
+  body.replaceChildren()
+  checks.forEach(([x,want],i)=>{
+   const row=body.insertRow()
+   for(const val of [x,want,r.before[i],r.after?.[i]??'—'])row.insertCell().textContent=String(val)
+   if(want!==r.before[i])row.cells[2].className='wrong'
+  })
+  if(r.verified){
+   $('proposal').hidden=false
+   $('change').textContent=r.patch
+   for(const [id,data] of [['ruleFile',r.fixed],['testFile',r.test]])$(id).href='data:text/plain;charset=utf-8,'+encodeURIComponent(data)
+  }
+ }catch(e){$('verdict').textContent='Check your input';$('reason').textContent=e.message}
+ finally{fields.forEach(id=>$(id).disabled=false)}
 }
 </script></html>

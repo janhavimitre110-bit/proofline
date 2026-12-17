@@ -75,3 +75,6 @@ Optional publication requires Git push access and an authenticated GitHub CLI. R
 Open http://127.0.0.1:8000/ after starting Uvicorn. Run the 100% case, inspect the patch and download JSON. Try 25% to see a passing control. Local rule is the default. Gemini requires Docker and a configured key. PR preview is read-only.
 
 [Example draft PR #1](https://github.com/janhavimitre110-bit/proofline/pull/1) contains the guarded division and the regression test.
+
+## Boundary examples
+Select Token expiry or Leap day in the dashboard. POST /cases/expiry checks the exact 60-second expiration boundary. POST /cases/calendar checks day 29 against a supplied month length of 29. The example does not compute leap years. Each uses three passing controls and a failing assertion. Add ?ai=true to request one comparison operator from Gemini with Docker enabled. Only a passing repair yields a diff. The runner stages each example as checkout.py for compatibility with the existing Docker image, so the internal test imports use that alias. The diff shows the actual example path. Draft publishing remains checkout-only.

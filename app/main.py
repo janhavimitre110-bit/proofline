@@ -1,3 +1,4 @@
+from typing import Literal
 from pathlib import Path as FilePath
 from fastapi.responses import FileResponse
 import httpx
@@ -10,6 +11,7 @@ from app.triage import classify
 from app.locator import locate
 from app.analysis import diagnose
 from app.reproduce import reproduce
+from app.boundaries import run_boundary
 
 app = FastAPI(title="Proofline", version="0.1.0")
 
@@ -99,3 +101,9 @@ def repair_ai(case: CheckoutCase):
 @app.get("/", include_in_schema=False)
 def dashboard():
     return FileResponse(FilePath(__file__).with_name("dashboard.html"))
+
+
+@app.post("/cases/{case}")
+def repair_boundary(case: Literal["expiry", "calendar"], ai: bool = False):
+    """Verify a comparison repair. AI mode sends the demo and failure to Google."""
+    return run_boundary(case, ai)

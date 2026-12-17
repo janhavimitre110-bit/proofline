@@ -6,7 +6,7 @@
 header{background:white;border-bottom:1px solid #e0e2ec}main,nav{width:min(1130px,92%);margin:auto}
 nav,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}nav{min-height:72px}strong{font-size:22px;letter-spacing:-1px;margin-right:auto;display:flex;align-items:center;gap:10px}
 a{color:#5142bf;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
-h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.055em;margin:35px 0 0}p{color:#646980;margin:4px 0 26px}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.055em;margin:18px 0 0}p{color:#646980;margin:4px 0 26px}
 section{display:grid;grid-template-columns:320px 1fr;gap:22px;margin-bottom:24px}
 article{background:#fff;border:1px solid #dde0eb;border-radius:16px;min-width:0;padding:24px;box-shadow:0 3px 6px #28336005}
 h2{font-size:19px;letter-spacing:-.5px;margin:0 0 18px}
@@ -29,20 +29,25 @@ pre{background:#181c32;color:#e5e8fc;padding:18px;border-radius:10px;min-height:
 pre span{display:block}.plus{color:#77edc2;background:#194139}.minus{color:#ffa8aa;background:#482d40}
 footer{margin-bottom:40px}#meta{margin-right:auto;overflow-wrap:anywhere}#download{font-size:13px}
 @media(max-width:850px){section{grid-template-columns:1fr}article{padding:16px}#steps div{padding:8px}b{font-size:14px}nav{gap:10px;font-size:13px}}
+#brief{margin:12px 0;color:#404568}#brief:empty{display:none}
+#steps div{border-top:3px solid #c8c6f4}#status.ok + div{color:#126449}
+#output{min-height:220px}#tabs{border-bottom:1px solid #e4e6ed;padding-bottom:8px}
 </style>
 <header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5745d9"/><path d="M8 18l7 7 13-15M8 11l5 5" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Proofline</strong>
 <a href="/docs">API docs</a><a href="https://github.com/janhavimitre110-bit/proofline/pull/1">Draft PR #1 ↗</a></nav></header>
-<main><h1>Checkout repair lab</h1><p>Reproduce a discount bug and inspect the proposed fix before opening a pull request.</p>
-<section><article><h2>Test case</h2><code>examples/checkout.py</code>
+<main><h1>Repair lab</h1><p>Choose a Python example, reproduce the failure and compare the fix against three controls.</p>
+<section><article><h2>Test case</h2>
 <form id="form"><fieldset style="border:0;margin:0;padding:0" id="fields">
-<label>Order value (₹)<input id="amount" type="number" required min="1" max="1000000" value="500"></label>
+<label>Scenario<select id="scenario"><option value="checkout">01 · Checkout discount</option><option value="expiry">02 · Token expiry</option><option value="calendar">03 · Leap day</option></select></label>
+<code id="file"></code><p id="brief"></p>
+<div id="basket"><label>Order value (₹)<input id="amount" type="number" required min="1" max="1000000" value="500"></label>
 <label>Discount (%)<input id="discount" type="number" required min="0" max="100" value="100"></label>
-<label>Repair method<select id="method"><option value="/repair">Local rule</option><option value="/repair/ai">Gemini + Docker</option></select></label>
+</div><label>Repair method<select id="method"><option value="/repair">Local rule</option><option value="/repair/ai">Gemini + Docker</option></select></label>
 <p id="hint"></p><button id="go">Run repair →</button></fieldset></form></article>
 <article><div class="row"><h2 style="margin:0 auto 0 0">Run evidence</h2><span id="status" role="status"></span></div>
 <div id="steps"></div><div id="tabs"></div><pre id="output"></pre>
 <div class="row"><small id="meta"></small><a id="download" download="proofline-run.json" hidden>Download JSON ↓</a></div></article></section>
-<footer><small>Demo only · Changes run in a temporary copy. Publishing a draft requires the CLI.</small></footer></main>
+<footer><small>Demo only · Changes run in a temporary copy. Draft publishing is available for checkout via the CLI.</small></footer></main>
 <script>
 const $=id=>document.getElementById(id)
 let data={},url
@@ -70,27 +75,36 @@ function render(status,values,views,meta,style=''){
  show(Object.keys(data)[0])
 }
 function reset(){
+ const scenario=$('scenario').value
+ $('file').textContent='examples/'+scenario+'.py'
+ $('basket').hidden=scenario!=='checkout'
+ $('amount').disabled=$('discount').disabled=scenario!=='checkout'
+ $('brief').textContent={checkout:'',expiry:'A token still works at its 60-second expiry. Check the exact second it must expire.',calendar:'February 29 is rejected in a leap year. Check whether the last day is included.'}[scenario]
  if(url)URL.revokeObjectURL(url)
  $('download').hidden=true
- $('hint').textContent=$('method').value==='/repair'?'No model call. Try 25% for a passing control.':'Sends sample source and failure logs to Google. Uses Gemini quota.'
- render('Ready',['—','—','—'],{Guide:'01   Check three existing checkout cases.\n\n02   Run the selected discount test.\n\n03   If division by zero occurs, test a proposed fix.\n\n04   Review the diff and draft notes.'},'Waiting for a run')
+ $('hint').textContent=$('method').value==='/repair'?(scenario==='checkout'?'Try 25% for a passing control.':'No model call. Change one comparison.'):'Sends sample source and failure logs to Google. Uses Gemini quota.'
+ render('Ready',['—','—','—'],{Guide:'01   Check three existing controls.\n\n02   Run the selected regression test.\n\n03   If the bug appears, test a proposed fix.\n\n04   Review the diff and test logs.'},'Waiting for a run')
 }
 reset();$('form').oninput=reset
 $('form').onsubmit=async event=>{
  event.preventDefault();reset();$('fields').disabled=true
- const input={amount:Number($('amount').value),discount:Number($('discount').value)}
- render('Running…',['…','…','…'],{Progress:'Waiting for the checkout tests to finish…'},'')
+ const scenario=$('scenario').value
+ const checkout=scenario==='checkout'
+ const ai=$('method').value==='/repair/ai'
+ const urlPath=checkout?$('method').value:'/cases/'+scenario+'?ai='+ai
+ const input=checkout?{amount:Number($('amount').value),discount:Number($('discount').value)}:{scenario,ai}
+ render('Running…',['…','…','…'],{Progress:'Waiting for the regression tests to finish…'},'')
  try{
- const response=await fetch($('method').value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+ const response=await fetch(urlPath,{method:'POST',headers:{'Content-Type':'application/json'},body:checkout?JSON.stringify(input):undefined})
  const r=await response.json()
- if(!response.ok)throw Error(typeof r.detail==='string'?r.detail:'Check the amount and discount.')
+ if(!response.ok)throw Error(typeof r.detail==='string'?r.detail:'Check the selected inputs.')
  const summary=s=>s?.trim().split('\n').pop().split(' in ')[0]||'Skipped'
  const views={}
  if(r.patch)views.Patch=r.patch
  views.Test=r.test;views.Logs=[r.baseline,r.log,r.after].filter(Boolean).join('\n')
  if(r.review)views.Review=JSON.stringify(r.review,null,2)
  if(r.draft)views['PR preview']=r.draft.body
- render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?'Crash found':'Passed',summary(r.after)],views,r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
+ render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?(checkout?'Crash found':'Wrong result'):'Passed',summary(r.after)],views,r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
  url=URL.createObjectURL(new Blob([JSON.stringify({input,...r},null,2)],{type:'application/json'}))
  $('download').href=url;$('download').hidden=false
  }catch(e){render('Stopped',['—','—','—'],{Error:e.message},'Check your server configuration','error')}

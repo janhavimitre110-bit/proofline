@@ -37,3 +37,6 @@ Codex GPT-6 (effort unavailable) reproduced the Git apply error on Linux with CR
 ## Published draft and repair dashboard
 Verified [draft #1](https://github.com/janhavimitre110-bit/proofline/pull/1) against starter. The checkout and new regression from da69605 passed the isolated free-order test. The Windows publication produced garbled separators in the description. Future drafts send UTF-8 bytes to gh.
 Codex GPT-6 (effort unavailable) added a FastAPI-served dashboard. The root route test initially failed. Headless Chromium with local rules confirmed the 100% case verified and the 25% case skipped repair at mobile width. No Gemini call was made during browser checks.
+
+## Three dashboard scenarios
+Developer screenshot confirmed a verified Gemini checkout run in the dashboard. Codex GPT-6 (effort unavailable) added token expiry and last-day validation. Three initial route tests failed. In Chromium all three local rule repairs showed three controls and four passing checks after repair. Cloud python -m pytest -q reported 55 passed and two Docker-only skips. Docker mode passed the four boundary tests including a simulated wrong operator. Live Gemini results for the two new examples remain unverified.

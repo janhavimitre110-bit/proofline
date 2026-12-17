@@ -49,3 +49,6 @@ Developer screenshot of psf/requests #1 showed Gemini inferring implementation d
 
 ## Provider telemetry
 Windows history showed four verified repairs and a checkout control with no failure. Codex GPT-6 (effort unavailable) added request-scoped counters and a nullable SQLite column. Three initial failures included the migration check. Cloud python -m pytest -q passed 61 with two Docker-only skips and one warning. Chromium showed a migrated row with missing usage, a local zero-call repair, and an expandable simulated Gemini count. Live provider counts remain unconfirmed.
+
+## Label automation and live usage
+Developer screenshot shows 355 checkout tokens and 255 leap-day tokens on two Gemini calls. The token expiry rule used zero. These are runtime counts only. Codex GPT-6 (effort unavailable) added an owner-label workflow using a fixed checkout rule to avoid sending issue text or secrets to a model. Five initial routing tests failed. Cloud pytest passed 67 with two Docker-only skips. Preview with a simulated labeled issue ran real Docker tests, reproduced division by zero and passed four checks after repair. Live issue events and publication remain untested.

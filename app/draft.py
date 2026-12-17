@@ -62,7 +62,7 @@ def main():
         git(folder, "push", REMOTE, f"HEAD:refs/heads/{branch}")
         subprocess.run(["gh", "pr", "create", "--repo", REPO, "--base", "starter",
                         "--head", branch, "--draft", "--title", draft["title"],
-                        "--body-file", "-"], input=draft["body"], text=True, check=True)
+                        "--body-file", "-"], input=draft["body"].encode("utf-8"), check=True)
 
 
 if __name__ == "__main__":

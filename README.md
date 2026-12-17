@@ -70,3 +70,8 @@ On a clean starter branch with Docker enabled, preview a fresh run locally.
 Add --ai for a new Gemini request. The default uses the local rule. Preview creates a disposable clone containing the proposed change and a new regression test. It does not push.
 
 Optional publication requires Git push access and an authenticated GitHub CLI. Running python -m app.draft --publish creates a NEW run and pushes a separate branch to janhavimitre110-bit/proofline, then opens a draft against starter. Adding --ai may produce a different patch from a prior preview. No automatic merge. Close the demo PR without merging because the reproduction suite expects the original fixture to remain broken.
+
+## Dashboard
+Open http://127.0.0.1:8000/ after starting Uvicorn. Run the 100% case, inspect the patch and download JSON. Try 25% to see a passing control. Local rule is the default. Gemini requires Docker and a configured key. PR preview is read-only.
+
+[Example draft PR #1](https://github.com/janhavimitre110-bit/proofline/pull/1) contains the guarded division and the regression test.

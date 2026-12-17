@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proofline · Repair lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#202440;font:15px/1.55 system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #e0e2ec}main,nav{width:min(1130px,92%);margin:auto}
+nav,.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}nav{min-height:72px}strong{font-size:22px;letter-spacing:-1px;margin-right:auto;display:flex;align-items:center;gap:10px}
+a{color:#5142bf;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+h1{font-size:clamp(32px,4vw,46px);letter-spacing:-.055em;margin:35px 0 0}p{color:#646980;margin:4px 0 26px}
+section{display:grid;grid-template-columns:320px 1fr;gap:22px;margin-bottom:24px}
+article{background:#fff;border:1px solid #dde0eb;border-radius:16px;min-width:0;padding:24px;box-shadow:0 3px 6px #28336005}
+h2{font-size:19px;letter-spacing:-.5px;margin:0 0 18px}
+small,code{font:13px/1.6 monospace;color:#656882}label{display:block;font-weight:600;font-size:14px;margin:16px 0}
+input,select,button{font:inherit;color:inherit;border-radius:8px;border:1px solid #d6d9e6;padding:11px;background:white}
+input,select{width:100%;margin-top:6px;font-weight:400}button{cursor:pointer;font-weight:600}
+button:hover{background:#ecebff}button:disabled{opacity:.55;cursor:wait}
+#go{background:#5745d9;color:white;width:100%;border:none;padding:13px}
+#go:hover{background:#4532c8}#hint{font-size:13px;min-height:43px;margin:0 0 12px}
+#status{border-radius:24px;padding:5px 12px;background:#efeff6;font-size:13px;font-weight:700}
+#status.ok{background:#dcf8ed;color:#126449}
+#status.error{background:#ffe6e4;color:#a02922}
+#steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+#steps div{background:#f5f6fa;padding:13px;border-radius:10px;font-size:13px;color:#666c83}
+b{display:block;color:#212440;font-size:17px}
+#tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tabs button{border:none;font-size:13px;padding:7px 10px}
+#tabs .active{color:#5141c0;background:#eeebff}
+pre{background:#181c32;color:#e5e8fc;padding:18px;border-radius:10px;min-height:178px;max-height:380px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 monospace}
+pre span{display:block}.plus{color:#77edc2;background:#194139}.minus{color:#ffa8aa;background:#482d40}
+footer{margin-bottom:40px}#meta{margin-right:auto;overflow-wrap:anywhere}#download{font-size:13px}
+@media(max-width:850px){section{grid-template-columns:1fr}article{padding:16px}#steps div{padding:8px}b{font-size:14px}nav{gap:10px;font-size:13px}}
+</style>
+<header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5745d9"/><path d="M8 18l7 7 13-15M8 11l5 5" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Proofline</strong>
+<a href="/docs">API docs</a><a href="https://github.com/janhavimitre110-bit/proofline/pull/1">Draft PR #1 ↗</a></nav></header>
+<main><h1>Checkout repair lab</h1><p>Reproduce a discount bug and inspect the proposed fix before opening a pull request.</p>
+<section><article><h2>Test case</h2><code>examples/checkout.py</code>
+<form id="form"><fieldset style="border:0;margin:0;padding:0" id="fields">
+<label>Order value (₹)<input id="amount" type="number" required min="1" max="1000000" value="500"></label>
+<label>Discount (%)<input id="discount" type="number" required min="0" max="100" value="100"></label>
+<label>Repair method<select id="method"><option value="/repair">Local rule</option><option value="/repair/ai">Gemini + Docker</option></select></label>
+<p id="hint"></p><button id="go">Run repair →</button></fieldset></form></article>
+<article><div class="row"><h2 style="margin:0 auto 0 0">Run evidence</h2><span id="status" role="status"></span></div>
+<div id="steps"></div><div id="tabs"></div><pre id="output"></pre>
+<div class="row"><small id="meta"></small><a id="download" download="proofline-run.json" hidden>Download JSON ↓</a></div></article></section>
+<footer><small>Demo only · Changes run in a temporary copy. Publishing a draft requires the CLI.</small></footer></main>
+<script>
+const $=id=>document.getElementById(id)
+let data={},url
+function show(key){
+ for(const btn of $('tabs').children)btn.classList.toggle('active',btn.textContent===key)
+ $('output').replaceChildren()
+ for(const line of (data[key]||'No evidence available for this step.').split('\n')){
+ const span=document.createElement('span')
+ span.textContent=line||' '
+ if(key==='Patch')span.className=line.startsWith('+')?'plus':line.startsWith('-')?'minus':''
+ $('output').append(span)
+ }
+}
+function render(status,values,views,meta,style=''){
+ $('status').textContent=status;$('status').className=style;$('meta').textContent=meta
+ $('steps').replaceChildren();$('tabs').replaceChildren()
+ ;['Baseline','Reproduction','Verification'].forEach((name,i)=>{
+ const cell=document.createElement('div'),v=document.createElement('b')
+ v.textContent=values[i];cell.append(name,v);$('steps').append(cell)
+ })
+ data=views
+ for(const key of Object.keys(data)){
+ const button=document.createElement('button');button.textContent=key;button.onclick=()=>show(key);$('tabs').append(button)
+ }
+ show(Object.keys(data)[0])
+}
+function reset(){
+ if(url)URL.revokeObjectURL(url)
+ $('download').hidden=true
+ $('hint').textContent=$('method').value==='/repair'?'No model call. Try 25% for a passing control.':'Sends sample source and failure logs to Google. Uses Gemini quota.'
+ render('Ready',['—','—','—'],{Guide:'01   Check three existing checkout cases.\n\n02   Run the selected discount test.\n\n03   If division by zero occurs, test a proposed fix.\n\n04   Review the diff and draft notes.'},'Waiting for a run')
+}
+reset();$('form').oninput=reset
+$('form').onsubmit=async event=>{
+ event.preventDefault();reset();$('fields').disabled=true
+ const input={amount:Number($('amount').value),discount:Number($('discount').value)}
+ render('Running…',['…','…','…'],{Progress:'Waiting for the checkout tests to finish…'},'')
+ try{
+ const response=await fetch($('method').value,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+ const r=await response.json()
+ if(!response.ok)throw Error(typeof r.detail==='string'?r.detail:'Check the amount and discount.')
+ const summary=s=>s?.trim().split('\n').pop().split(' in ')[0]||'Skipped'
+ const views={}
+ if(r.patch)views.Patch=r.patch
+ views.Test=r.test;views.Logs=[r.baseline,r.log,r.after].filter(Boolean).join('\n')
+ if(r.review)views.Review=JSON.stringify(r.review,null,2)
+ if(r.draft)views['PR preview']=r.draft.body
+ render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?'Crash found':'Passed',summary(r.after)],views,r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
+ url=URL.createObjectURL(new Blob([JSON.stringify({input,...r},null,2)],{type:'application/json'}))
+ $('download').href=url;$('download').hidden=false
+ }catch(e){render('Stopped',['—','—','—'],{Error:e.message},'Check your server configuration','error')}
+ finally{$('fields').disabled=false}
+}
+</script></html>

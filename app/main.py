@@ -1,3 +1,5 @@
+from pathlib import Path as FilePath
+from fastapi.responses import FileResponse
 import httpx
 from fastapi import HTTPException, Path
 from pydantic import ValidationError
@@ -92,3 +94,8 @@ def repair_checkout(case: CheckoutCase):
 def repair_ai(case: CheckoutCase):
     """Send the sample checkout source and reproduced failure to Gemini. Requires Docker."""
     return reproduce(case.amount, case.discount, repair=True, ai=True)
+
+
+@app.get("/", include_in_schema=False)
+def dashboard():
+    return FileResponse(FilePath(__file__).with_name("dashboard.html"))

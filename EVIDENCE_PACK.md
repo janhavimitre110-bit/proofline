@@ -33,3 +33,7 @@ The developer's Windows Swagger screenshot for /repair/ai showed gemini-3.1-flas
 
 ## Windows draft preparation
 Codex GPT-6 (effort unavailable) reproduced the Git apply error on Linux with CRLF input against an LF checkout. Sending normalized UTF-8 bytes preserved strict index matching. Both newline variants passed after the fix. Local python -m pytest -q reported 50 passed and 2 Docker-only skips. A simulated draft input with CRLF also applied to a disposable clone and its exported test passed. Native Windows confirmation pending.
+
+## Published draft and repair dashboard
+Verified [draft #1](https://github.com/janhavimitre110-bit/proofline/pull/1) against starter. The checkout and new regression from da69605 passed the isolated free-order test. The Windows publication produced garbled separators in the description. Future drafts send UTF-8 bytes to gh.
+Codex GPT-6 (effort unavailable) added a FastAPI-served dashboard. The root route test initially failed. Headless Chromium with local rules confirmed the 100% case verified and the 25% case skipped repair at mobile width. No Gemini call was made during browser checks.

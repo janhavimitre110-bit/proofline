@@ -24,3 +24,9 @@ def test_invalid_issue(issue):
 def test_traceback():
     issue = {"title": "Checkout fails", "body": "Traceback (most recent call last):\nValueError: invalid coupon"}
     assert client.post("/triage", json=issue).json()["category"] == "python_error"
+
+
+def test_dashboard():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Proofline" in response.text

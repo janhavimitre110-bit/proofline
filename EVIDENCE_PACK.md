@@ -99,3 +99,13 @@ Initial discovery returned HTTP 404 and the new median route failed. Exercising 
 - Chromium checked search, no results, verified CSV repair, history, checkout reset and a 375-pixel layout. The CSV module and suite downloaded into a separate directory passed four tests.
 - Provider choices in rejection tests were simulated. No live Gemini quota was used. A verified result only covers the supplied examples. Draft publication remains limited to checkout.
 - Local `python -m pytest -q` passed 164 tests with two Docker-only skips and one Starlette warning. All 40 constant proposals failed verification as intended.
+
+### Live Gemini run · Quoted CSV
+
+The developer ran **Quoted CSV** with **Gemini + Docker** on Windows. The dashboard screenshot showed three passing controls and one reproduced failure. Splitting on commas broke the quoted field in `"a,b",c`. Gemini selected the reviewed expression `next(csv.reader([x]))`, which preserves `a,b` as one field. All four checks passed in Docker. The dashboard reported 18.49 seconds for the entire run.
+
+| Model | Input tokens | Output tokens | Thinking tokens | Reported total |
+| --- | ---: | ---: | --- | ---: |
+| gemini-3.1-flash-lite | 184 | 6 | Unavailable | 190 |
+
+The developer transcribed the Usage tab for this single run. The dash means the provider did not report a thinking count. These figures describe Gemini usage inside Proofline. Codex development effort remains unmeasured. The [43-case benchmark](docs/scenario-results.json) used local rules.

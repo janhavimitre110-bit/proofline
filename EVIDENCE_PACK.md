@@ -43,3 +43,6 @@ Developer screenshot confirmed a verified Gemini checkout run in the dashboard. 
 
 ## GitHub issue dashboard
 Developer screenshot confirms the Gemini Docker leap-day repair with four passing checks. Codex GPT-6 (effort unavailable) exposed the public issue body and added an editable preview. The new API test failed before implementation. Cloud python -m pytest -q passed 56 with two Docker-only skips and one warning. Chromium fetched psf/requests #1 live. A simulated analysis request confirmed that edited text was sent only after explicit selection. Live Gemini analysis from the new tab remains untested.
+
+## History and issue review
+Developer screenshot of psf/requests #1 showed Gemini inferring implementation details from a feature request. Codex GPT-6 (effort unavailable) added a feature request category, tailored prompt and SQLite summary storage. Two tests failed before implementation. Cloud python -m pytest -q passed 58 with two Docker-only skips and one warning. Chromium confirmed a verified local repair persisted across reload and the live issue classified as feature request. The revised Gemini response has not been verified live.

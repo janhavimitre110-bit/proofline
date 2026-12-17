@@ -44,13 +44,25 @@ footer{margin-bottom:40px}#meta{margin-right:auto;overflow-wrap:anywhere}#downlo
 #description{display:block;width:100%;font:400 14px/1.5 system-ui;border:1px solid #d6d9e6;border-radius:8px;margin-top:6px;padding:10px;resize:vertical}
 #findings{white-space:pre-wrap;overflow-wrap:anywhere}
 #analyze{margin-top:15px;width:100%}
+table{border-collapse:collapse;width:100%;margin-top:18px;white-space:nowrap}
+td,th{padding:14px 10px;text-align:left;border-top:1px solid #e9eaf1}
+th{color:#606881;background:#f6f7fb;font-size:13px}
+td[data-state=verified]{color:#126449;font-weight:600}
+td[data-state=error],td[data-state=rejected]{color:#a02922}
 </style>
 <header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5745d9"/><path d="M8 18l7 7 13-15M8 11l5 5" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Proofline</strong>
 <a href="/docs">API docs</a><a href="https://github.com/janhavimitre110-bit/proofline/pull/1">Draft PR #1 ↗</a></nav></header>
 <main><div class="row" id="modes">
 <button aria-pressed="true" id="lab">Repair lab</button>
 <button aria-pressed="false" id="issues">GitHub issue</button>
+<button aria-pressed="false" id="runs">Run history</button>
 </div>
+<div id="runView" hidden>
+<h1>Run history</h1><p>Latest 100 repair attempts on this server. Times show server processing, including tests.</p>
+<article><div class="row"><strong id="counts" role="status"></strong><button id="refresh">Refresh</button>
+<a href="/history" download="proofline-history.json">Download JSON ↓</a></div>
+<div style="overflow:auto"><table><thead><tr><th>When</th><th>Scenario</th><th>Outcome</th><th>Runner</th><th>Method / model</th><th>Duration</th></tr></thead>
+<tbody id="records"></tbody></table></div></article></div>
 <div id="issueView" hidden>
 <h1>Issue triage</h1>
 <p>Read a public issue and classify it locally. Repository files stay on GitHub.</p>
@@ -151,13 +163,34 @@ $('form').onsubmit=async event=>{
  }catch(e){render('Stopped',['—','—','—'],{Error:e.message},'Check your server configuration','error')}
  finally{$('fields').disabled=false}
 }
-for(const mode of ['lab','issues']){
+for(const mode of ['lab','issues','runs']){
  $(mode).onclick=()=>{
+  $('runView').hidden=mode!=='runs'
+  if(mode==='runs')loadRuns()
   $('issueView').hidden=mode!=='issues'
   $('labView').hidden=mode!=='lab'
-  for(const name of ['lab','issues'])$(name).setAttribute('aria-pressed',name===mode)
+  for(const name of ['lab','issues','runs'])$(name).setAttribute('aria-pressed',name===mode)
  }
 }
+async function loadRuns(){
+ const list=$('records')
+ list.replaceChildren()
+ $('counts').textContent='Loading…'
+ try{
+  const rows=await requestJSON('/history',{cache:'no-store'})
+  $('counts').textContent=rows.length?rows.length+' attempts · '+rows.filter(r=>r.status==='verified').length+' verified':'No runs yet. Try the repair lab.'
+  for(const r of rows){
+   const tr=list.insertRow()
+   const values=[new Date(r.created.replace(' ','T')+'Z').toLocaleString(),
+    {checkout:'Checkout',expiry:'Token expiry',calendar:'Leap day'}[r.scenario],
+    {verified:'Verified',no_failure:'No failure',rejected:'Rejected',error:'Error '+r.http_status}[r.status],
+    r.runner||'—',r.model||(r.strategy==='rule'?'Local rule':'Gemini requested'),(r.elapsed_ms/1000).toFixed(2)+' s']
+   for(const value of values)tr.insertCell().textContent=value
+   tr.cells[2].dataset.state=r.status
+  }
+ }catch(e){$('counts').textContent=e.message}
+}
+$('refresh').onclick=loadRuns
 function clearReport(){
  $('notice').textContent=''
  $('report').hidden=true
@@ -213,7 +246,10 @@ $('analyze').onclick=async()=>{
  try{
   const r=await requestJSON('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
   panel.textContent=r.model+' · Unverified suggestions'
-  for(const [key,label] of Object.entries({likely_cause:'Likely cause',suggested_fix:'Suggested fix',regression_test:'Regression test'})){
+  const labels=r.category==='feature_request'?
+   {likely_cause:'Requested behavior',suggested_fix:'Questions and checks',regression_test:'Acceptance criteria'}:
+   {likely_cause:'Likely cause',suggested_fix:'Suggested fix',regression_test:'Regression test'}
+  for(const [key,label] of Object.entries(labels)){
    const h=document.createElement('h3'),p=document.createElement('p')
    h.textContent=label;p.textContent=r.analysis[key];panel.append(h,p)
   }

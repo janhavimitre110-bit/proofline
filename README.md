@@ -81,3 +81,8 @@ Select Token expiry or Leap day in the dashboard. POST /cases/expiry checks the 
 
 ## Public issue triage
 Open GitHub issue, paste a public issue URL or choose the example, then click Fetch issue. Proofline retrieves the title and description from GitHub and classifies them locally. Edit sensitive details out of both fields before choosing Analyze with Gemini. Suggestions are unverified. This tab does not run the remote repository or publish changes. Repair lab remains limited to bundled examples. Downloaded repair evidence includes elapsed_ms measured by the browser for the request.
+
+## Run history
+The Run history tab and GET /history show the latest 100 API repair attempts since installation. SQLite stores timestamps, scenario, requested strategy, reported model and runner when available, outcome, HTTP status and server duration. Public issue text, keys, logs and diffs are excluded. History is shared by anyone who can reach the server. Keep it on localhost. The default .proofline.sqlite3 file is ignored by Git. PROOFLINE_DB overrides its location. CLI, analysis-only and validation requests are excluded.
+
+Reports explicitly labeled feature request get a separate prompt about desired behavior and acceptance criteria. This keyword heuristic can misclassify reports. Model answers still require review.

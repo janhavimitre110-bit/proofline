@@ -12,6 +12,7 @@ from app.locator import locate
 from app.analysis import diagnose
 from app.reproduce import reproduce
 from app.boundaries import run_boundary
+from app.history import recent, record
 
 app = FastAPI(title="Proofline", version="0.1.0")
 
@@ -89,13 +90,13 @@ def reproduce_checkout(case: CheckoutCase):
 @app.post("/repair")
 def repair_checkout(case: CheckoutCase):
     """Propose a diff only after reproducing the demo crash and passing the checkout suite."""
-    return reproduce(case.amount, case.discount, repair=True)
+    return record("checkout", False, lambda: reproduce(case.amount, case.discount, repair=True))
 
 
 @app.post("/repair/ai")
 def repair_ai(case: CheckoutCase):
     """Send the sample checkout source and reproduced failure to Gemini. Requires Docker."""
-    return reproduce(case.amount, case.discount, repair=True, ai=True)
+    return record("checkout", True, lambda: reproduce(case.amount, case.discount, repair=True, ai=True))
 
 
 @app.get("/", include_in_schema=False)
@@ -106,4 +107,10 @@ def dashboard():
 @app.post("/cases/{case}")
 def repair_boundary(case: Literal["expiry", "calendar"], ai: bool = False):
     """Verify a comparison repair. AI mode sends the demo and failure to Google."""
-    return run_boundary(case, ai)
+    return record(case, ai, lambda: run_boundary(case, ai))
+
+
+@app.get("/history")
+def history():
+    """Return the last 100 repair attempts, newest first."""
+    return recent()

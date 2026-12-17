@@ -1,15 +1,75 @@
-# proofline
-An AI-powered bug-to-PR triage agent that reproduces reported bugs, generates regression tests, verifies fixes in isolated environments, and opens draft pull requests.
+# Proofline
 
-## Starter milestone
-The API validates issue text and routes reports to manual review. Automated repairs and GitHub integration are planned.
+A ₹500 order works with a 25% coupon and crashes with a 100% coupon. How can a reviewer tell whether a proposed fix handles both cases? Proofline puts the failing test, patch and before-and-after results together in a draft pull request.
 
-Run these commands from PowerShell in the repository root.
+**Inspect the live example** · [Bug report #2](https://github.com/janhavimitre110-bit/proofline/issues/2) → [Docker verification](https://github.com/janhavimitre110-bit/proofline/actions/runs/50055841261) → [Draft PR #3](https://github.com/janhavimitre110-bit/proofline/pull/3) · [Codex evidence](EVIDENCE_PACK.md)
 
-    python -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-    .\.venv\Scripts\python.exe -m pytest -q
-    .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+Proofline can triage public GitHub issues. Repair runs use three bundled Python examples. Only the checkout example supports draft publication. The app keeps the original examples intact so you can repeat the experiment.
+
+## Run locally
+
+Use Git and Python 3.12 or 3.13. The default demo needs no API key, Docker or GitHub sign-in. Keep this unauthenticated app on localhost.
+
+```sh
+git clone https://github.com/janhavimitre110-bit/proofline.git
+cd proofline
+```
+
+**Windows PowerShell**
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m uvicorn app.main:app
+```
+
+**macOS or Linux**
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m uvicorn app.main:app
+```
+
+## Try the checkout demo
+
+1. Open the [Repair lab](http://127.0.0.1:8000/). Select **Checkout discount**, ₹500, **100%** and **Local rule**. Click **Run repair**.
+2. Read **Logs**. Three existing tests pass. The new test hits a division by zero because the discounted total is zero.
+3. Compare **Patch** and **Test**. The guard gives a free order zero share. All four tests should pass. **Verified** means these checks passed in a temporary copy.
+4. Change the discount to **25%** and run again. The order totals ₹375. Expect **No failure** in **Run history**. There is no crash to patch.
+5. Compare both attempts in **Run history** and download the JSON. The local rule uses zero Gemini calls.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Browser or API client] --> B[FastAPI]
+    B --> C[Public issue triage]
+    C --> D[Local classification]
+    C --> E[Optional Gemini suggestions]
+    B --> F[Repair lab]
+    F --> G[Temporary example and regression test]
+    G --> H[Local rule or constrained Gemini proposal]
+    H --> I[Run checks locally or in Docker]
+    I --> J[Patch and logs in dashboard]
+    I --> K[SQLite run history]
+```
+
+Gemini repairs require Docker. The separate GitHub workflow uses the checkout rule and runs without a Gemini key.
+
+```mermaid
+flowchart LR
+    A[Owner applies codex-fix] --> B{Eligible open issue?}
+    B -->|No| C[Skip]
+    B -->|Yes| D[Reproduce and test in Docker]
+    D -->|Verified| E[Draft PR for review]
+    D -->|Unverified| F[No publication]
+```
+
+## Explore the API
 
 Open http://127.0.0.1:8000/docs and try POST /triage with the example below.
 

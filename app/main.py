@@ -15,7 +15,7 @@ from app.boundaries import run_boundary
 from app.history import recent, record
 from app.usage import track
 
-app = FastAPI(title="Proofline", version="0.1.0")
+app = FastAPI(title="Proofline", version="1.0.0")
 
 
 class Issue(BaseModel):

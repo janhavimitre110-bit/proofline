@@ -6,7 +6,18 @@ A ₹500 order works with a 25% coupon and crashes with a 100% coupon. How can a
 
 Proofline can triage public GitHub issues. Repair runs use three bundled Python examples. Only the checkout example supports draft publication. The app keeps the original examples intact so you can repeat the experiment.
 
-## Run locally
+## Start the v1.0.0 ZIP
+
+Extract the archive to a writable folder and open a terminal beside `run.py`. Use Python 3.12 or 3.13 with venv and an internet connection for installation.
+
+| Platform | Command |
+| --- | --- |
+| Windows PowerShell | `python run.py` |
+| macOS or Linux | `python3 run.py` |
+
+The launcher creates a project environment in `.venv`, installs dependencies and starts [Proofline](http://127.0.0.1:8000/). Open that link once Uvicorn starts. [Try the checkout demo](#try-the-checkout-demo) without keys or Docker. Stop with Ctrl+C. If port 8000 is busy, stop the previous server first. Use a Git clone for draft publishing.
+
+## Run from a Git clone
 
 Use Git and Python 3.12 or 3.13. The default demo needs no API key, Docker or GitHub sign-in. Keep this unauthenticated app on localhost.
 

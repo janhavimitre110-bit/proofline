@@ -86,3 +86,6 @@ Open GitHub issue, paste a public issue URL or choose the example, then click Fe
 The Run history tab and GET /history show the latest 100 API repair attempts since installation. SQLite stores timestamps, scenario, requested strategy, reported model and runner when available, outcome, HTTP status and server duration. Public issue text, keys, logs and diffs are excluded. History is shared by anyone who can reach the server. Keep it on localhost. The default .proofline.sqlite3 file is ignored by Git. PROOFLINE_DB overrides its location. CLI, analysis-only and validation requests are excluded.
 
 Reports explicitly labeled feature request get a separate prompt about desired behavior and acceptance criteria. This keyword heuristic can misclassify reports. Model answers still require review.
+
+## Gemini usage
+Repair lab → Usage and Run history → Tokens show Gemini request attempts and provider-reported counts. Expand a total for input, output and thinking. Totals come directly from usageMetadata. A dash means unavailable, including runs before the automatic SQLite migration. Zero calls means no model request. An attempted request may fail without a reported count. Issue analysis shows usage transiently. Counts do not measure Codex development effort or billing.

@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx
 from dotenv import load_dotenv
 from app.triage import classify
+from app.usage import begin, capture
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict
 
@@ -39,6 +40,7 @@ def generate(prompt, data, schema):
         },
     }
     try:
+        call = begin(model)
         response = httpx.post(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
             headers={"x-goog-api-key": key}, json=payload, timeout=30,
@@ -55,7 +57,9 @@ def generate(prompt, data, schema):
     if response.status_code != 200:
         raise HTTPException(503, "Gemini unavailable. Try again later.")
     try:
-        candidate = response.json()["candidates"][0]
+        data = response.json()
+        capture(call, data.get("usageMetadata"))
+        candidate = data["candidates"][0]
         if candidate.get("finishReason", "STOP") != "STOP":
             raise ValueError
         parts = candidate["content"]["parts"]

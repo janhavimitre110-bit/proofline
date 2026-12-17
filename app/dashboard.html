@@ -61,7 +61,8 @@ td[data-state=error],td[data-state=rejected]{color:#a02922}
 <h1>Run history</h1><p>Latest 100 repair attempts on this server. Times show server processing, including tests.</p>
 <article><div class="row"><strong id="counts" role="status"></strong><button id="refresh">Refresh</button>
 <a href="/history" download="proofline-history.json">Download JSON ↓</a></div>
-<div style="overflow:auto"><table><thead><tr><th>When</th><th>Scenario</th><th>Outcome</th><th>Runner</th><th>Method / model</th><th>Duration</th></tr></thead>
+<p style="margin:12px 0">Gemini requests and reported tokens · — means unavailable. Select a token count for details.</p>
+<div style="overflow:auto"><table><thead><tr><th>When</th><th>Scenario</th><th>Outcome</th><th>Runner</th><th>Method / model</th><th>Duration</th><th>Calls</th><th>Tokens</th></tr></thead>
 <tbody id="records"></tbody></table></div></article></div>
 <div id="issueView" hidden>
 <h1>Issue triage</h1>
@@ -155,6 +156,7 @@ $('form').onsubmit=async event=>{
  const views={}
  if(r.patch)views.Patch=r.patch
  views.Test=r.test;views.Logs=[r.baseline,r.log,r.after].filter(Boolean).join('\n')
+ if(r.usage)views.Usage=usageText(r.usage)
  if(r.review)views.Review=JSON.stringify(r.review,null,2)
  if(r.draft)views['PR preview']=r.draft.body
  render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?(checkout?'Crash found':'Wrong result'):'Passed',summary(r.after)],views,(elapsed_ms/1000).toFixed(2)+' s · '+r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
@@ -172,6 +174,11 @@ for(const mode of ['lab','issues','runs']){
   for(const name of ['lab','issues','runs'])$(name).setAttribute('aria-pressed',name===mode)
  }
 }
+function usageText(calls){
+ if(!calls)return 'Usage unavailable'
+ if(!calls.length)return 'No Gemini call · 0 tokens'
+ return calls.map(c=>[c.model,'Input '+(c.input??'—'),'Output '+(c.output??'—'),'Thinking '+(c.thinking??'—'),'Total '+(c.total??'—')].join(' · ')).join('\n')
+}
 async function loadRuns(){
  const list=$('records')
  list.replaceChildren()
@@ -187,6 +194,16 @@ async function loadRuns(){
     r.runner||'—',r.model||(r.strategy==='rule'?'Local rule':'Gemini requested'),(r.elapsed_ms/1000).toFixed(2)+' s']
    for(const value of values)tr.insertCell().textContent=value
    tr.cells[2].dataset.state=r.status
+   tr.insertCell().textContent=r.usage?.length??'—'
+   const cell=tr.insertCell()
+   if(r.usage?.length){
+    const details=document.createElement('details'),summary=document.createElement('summary')
+    summary.textContent=r.usage.every(c=>c.total!=null)?r.usage.reduce((n,c)=>n+c.total,0):'—'
+    const info=document.createElement('div')
+    info.style.cssText='white-space:normal;max-width:225px'
+    info.textContent=usageText(r.usage)
+    details.append(summary,info);cell.append(details)
+   }else cell.textContent=r.usage?'0':'—'
   }
  }catch(e){$('counts').textContent=e.message}
 }
@@ -245,7 +262,7 @@ $('analyze').onclick=async()=>{
  panel.textContent='Analyzing report…'
  try{
   const r=await requestJSON('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
-  panel.textContent=r.model+' · Unverified suggestions'
+  panel.textContent='Unverified suggestions · '+usageText(r.usage)
   const labels=r.category==='feature_request'?
    {likely_cause:'Requested behavior',suggested_fix:'Questions and checks',regression_test:'Acceptance criteria'}:
    {likely_cause:'Likely cause',suggested_fix:'Suggested fix',regression_test:'Regression test'}

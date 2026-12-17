@@ -13,6 +13,7 @@ from app.analysis import diagnose
 from app.reproduce import reproduce
 from app.boundaries import run_boundary
 from app.history import recent, record
+from app.usage import track
 
 app = FastAPI(title="Proofline", version="0.1.0")
 
@@ -72,7 +73,8 @@ def locate_issue(issue: Issue):
 @app.post("/analyze")
 def analyze(issue: Issue):
     """Send title and body to Google Gemini. Remove confidential information first."""
-    return {**locate_issue(issue), **diagnose(issue.title, issue.body)}
+    with track() as calls:
+        return {**locate_issue(issue), **diagnose(issue.title, issue.body), "usage": calls}
 
 
 class CheckoutCase(BaseModel):

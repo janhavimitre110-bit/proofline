@@ -46,3 +46,6 @@ Developer screenshot confirms the Gemini Docker leap-day repair with four passin
 
 ## History and issue review
 Developer screenshot of psf/requests #1 showed Gemini inferring implementation details from a feature request. Codex GPT-6 (effort unavailable) added a feature request category, tailored prompt and SQLite summary storage. Two tests failed before implementation. Cloud python -m pytest -q passed 58 with two Docker-only skips and one warning. Chromium confirmed a verified local repair persisted across reload and the live issue classified as feature request. The revised Gemini response has not been verified live.
+
+## Provider telemetry
+Windows history showed four verified repairs and a checkout control with no failure. Codex GPT-6 (effort unavailable) added request-scoped counters and a nullable SQLite column. Three initial failures included the migration check. Cloud python -m pytest -q passed 61 with two Docker-only skips and one warning. Chromium showed a migrated row with missing usage, a local zero-call repair, and an expandable simulated Gemini count. Live provider counts remain unconfirmed.

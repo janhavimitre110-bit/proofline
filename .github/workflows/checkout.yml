@@ -1,0 +1,35 @@
+name: Proofline checkout demo
+on:
+  issues:
+    types: [labeled]
+permissions: {}
+jobs:
+  repair:
+    if: github.event.label.name == 'codex-fix' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: proofline-issue-${{ github.event.issue.number }}
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: starter
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - run: docker build -t proofline-runner:1 sandbox
+      - name: Verify and open a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+          PROOFLINE_RUNNER: docker
+        run: |
+          git config --global user.name 'github-actions[bot]'
+          git config --global user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          gh auth setup-git
+          python -m app.automation "$ISSUE" --publish

@@ -89,3 +89,16 @@ Reports explicitly labeled feature request get a separate prompt about desired b
 
 ## Gemini usage
 Repair lab → Usage and Run history → Tokens show Gemini request attempts and provider-reported counts. Expand a total for input, output and thinking. Totals come directly from usageMetadata. A dash means unavailable, including runs before the automatic SQLite migration. Zero calls means no model request. An attempted request may fail without a reported count. Issue analysis shows usage transiently. Counts do not measure Codex development effort or billing.
+
+## Label automation for the checkout demo
+The workflow in .github/workflows/checkout.yml must be on the default branch for GitHub issue events. It checks out starter, which must remain trusted and writable only by trusted contributors. The repository owner triggers it by applying codex-fix to an open issue titled exactly:
+
+    Checkout crashes at 100% discount [amount=500]
+
+Use a positive whole amount up to 1000000. The title selects a reviewed demo, the body is ignored, and no Gemini key is needed. Docker verifies the rule patch before publication. Allow GitHub Actions to create pull requests in repository settings if permitted. Expect a draft targeting starter on proofline/issue-N. Never merge demo fixes. Existing issue branches are skipped. If a push succeeds but draft creation fails, open a draft from the existing branch manually.
+
+Before activation, preview an existing labeled issue on a clean starter checkout with Docker mode enabled and gh authenticated. Replace 2 with its number.
+
+    python -m app.automation 2
+
+Only --publish enables remote changes from this command. PR #1 is not an issue.

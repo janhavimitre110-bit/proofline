@@ -52,3 +52,10 @@ Start Docker Desktop with Linux containers. Stop Uvicorn and run from the reposi
 Check the runner field of /repair and /reproduce. For a persistent choice set PROOFLINE_RUNNER=docker in .env and restart. Default local mode requires no Docker. Docker mode returns an error when unavailable and never retries locally.
 
 Each pytest stage receives the fixture and selected tests over stdin in a fresh non-root Linux container without networking or host mounts. The root filesystem is read-only, with scratch space in /tmp. Resource flags require support from the daemon. Only the trusted demo is supported. Keep the API local and never expose the Docker socket.
+
+## Compare a Gemini proposal with the fixed rule
+Keep the server on localhost. With Docker mode enabled and Gemini configured, POST /repair/ai with {"amount":500,"discount":100}. Compare with /repair using the same input. The AI route sends the demo checkout source and failure log to Google only after reproducing the crash. It can consume API quota. Use only the supplied example without private data.
+
+The strategy identifies the selected route. A null model means no model proposal was used. The AI route accepts only a conditional expression using two known variables, zero, comparisons and division. It parses and reconstructs the expression before Docker tests a temporary copy. A free order must have zero total and zero share. Only a passing proposal yields a patch. A 502 can mean an invalid proposal. No rule fallback, repository write or PR occurs. This demo covers one assignment in one example. A passing suite does not establish general correctness.
+
+Run the full suite with PROOFLINE_RUNNER=docker. Two integration cases simulate Gemini replies and run the resulting changes in real containers.

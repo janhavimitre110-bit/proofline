@@ -10,11 +10,15 @@ from threading import BoundedSemaphore
 
 from fastapi import HTTPException
 
+from app.proposal import propose
+
 slots = BoundedSemaphore(2)
 fixture = Path(__file__).resolve().parents[1] / "examples" / "checkout.py"
 
 
-def reproduce(amount: int, discount: int, *, repair=False):
+def reproduce(amount: int, discount: int, *, repair=False, ai=False):
+    if ai and _runner() != "docker":
+        raise HTTPException(503, "AI repairs require PROOFLINE_RUNNER=docker")
     if not slots.acquire(blocking=False):
         raise HTTPException(429, "Checkout workers busy")
     try:
@@ -27,6 +31,8 @@ def reproduce(amount: int, discount: int, *, repair=False):
                 "def test_total():\n"
                 f"    assert checkout({amount:d}, {discount:d})['total_paise'] == {expected:d}\n"
             )
+            if discount == 100:
+                test += f"    assert checkout({amount:d}, 100)['first_item_share'] == 0.0\n"
             (folder / "test_checkout.py").write_text(test, encoding="utf-8")
             if repair:
                 (folder / "test_controls.py").write_text(CONTROLS, encoding="utf-8")
@@ -41,9 +47,9 @@ def reproduce(amount: int, discount: int, *, repair=False):
             result = dict(runner=_runner(), fixture="examples/checkout.py", test=test, log=run.stdout,
                           reproduced=reproduced, verified=False)
             if repair:
-                result.update(baseline=baseline.stdout, patch=None, after=None)
+                result.update(strategy="gemini" if ai else "rule", model=None, baseline=baseline.stdout, patch=None, after=None)
                 if reproduced:
-                    result.update(_verify(folder))
+                    result.update(_verify(folder, run.stdout, ai))
             return result
     except subprocess.TimeoutExpired:
         raise HTTPException(504, "Checkout test timed out") from None
@@ -75,13 +81,15 @@ def test_odd_total():
 """
 
 
-def _verify(folder):
+def _verify(folder, failure, ai):
     source = folder / "checkout.py"
     before = source.read_text(encoding="utf-8")
     target = "    share = first_item / total\n"
     if before.count(target) != 1:
         raise HTTPException(409, "Unsupported checkout implementation")
-    after = before.replace(target, "    share = first_item / total if total else 0.0\n")
+    model, expression = (propose(before, failure) if ai else
+                         (None, "first_item / total if total else 0.0"))
+    after = before.replace(target, f"    share = {expression}\n")
     source.write_text(after, encoding="utf-8")
     check = _run(folder, "test_checkout.py", "test_controls.py")
     passed = check.returncode == 0 and "4 passed" in check.stdout
@@ -89,7 +97,7 @@ def _verify(folder):
         before.splitlines(True), after.splitlines(True),
         "a/examples/checkout.py", "b/examples/checkout.py",
     ))
-    return dict(after=check.stdout, verified=passed, patch=patch if passed else None)
+    return dict(model=model, after=check.stdout, verified=passed, patch=patch if passed else None)
 
 
 def _runner():

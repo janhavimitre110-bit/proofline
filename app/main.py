@@ -86,3 +86,9 @@ def reproduce_checkout(case: CheckoutCase):
 def repair_checkout(case: CheckoutCase):
     """Propose a diff only after reproducing the demo crash and passing the checkout suite."""
     return reproduce(case.amount, case.discount, repair=True)
+
+
+@app.post("/repair/ai")
+def repair_ai(case: CheckoutCase):
+    """Send the sample checkout source and reproduced failure to Gemini. Requires Docker."""
+    return reproduce(case.amount, case.discount, repair=True, ai=True)

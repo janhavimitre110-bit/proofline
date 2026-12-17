@@ -24,3 +24,6 @@ The developer's screenshot showed a passing 25% control at 37,500 paise. Codex G
 
 ## Docker runner
 The Windows Swagger screenshot showed 3 passing controls, one reproduced ZeroDivisionError and 4 passing tests after repair in local mode. Codex GPT-6 (effort unavailable) added two failing checks for unavailable Docker and invalid runner settings. Cloud python -m pytest -q passed 37 tests locally and 37 with PROOFLINE_RUNNER=docker using a built Linux runner. Both reported the Starlette test client warning. The rootless cloud daemon lacks cgroup support, so resource limits were requested but enforcement is unverified. Windows Docker Desktop remains untested.
+
+## AI checkout proposal
+The developer's Windows screenshot confirms Docker mode on /repair with three baseline passes, a reproduced ZeroDivisionError and four passes after the rule patch. Codex GPT-6 (effort unavailable) added /repair/ai and a zero-share assertion. A nonzero constant was rejected at syntax validation, so a second wrong expression was used to test rejection by pytest. Cloud python -m pytest -q passed 43 tests with two skipped locally and all 45 with PROOFLINE_RUNNER=docker. One Starlette warning remains. The AI tests mock the model response and use real Docker. Live Gemini patch generation remains unconfirmed.

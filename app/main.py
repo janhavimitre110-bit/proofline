@@ -59,7 +59,7 @@ def github_issue(
         raise HTTPException(422, "Issue exceeds input limits or has invalid fields")
     except (httpx.HTTPError, ValueError, KeyError):
         raise HTTPException(502, "Unable to read GitHub issue")
-    return {**triage(issue), "source": url}
+    return {**triage(issue), "body": issue.body, "source": url}
 
 
 @app.post("/locate")

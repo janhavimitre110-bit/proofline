@@ -32,3 +32,13 @@ def test_import(monkeypatch, status, data, expected):
     assert response.status_code == expected
     if expected == 200:
         assert response.json()["category"] == "network_error"
+
+
+def test_issue_preview(monkeypatch):
+    def get(url, **kwargs):
+        return httpx.Response(200, json={"title": "Bug", "body": "High CPU"})
+    monkeypatch.setattr(httpx, "get", get)
+    data = client.get("/github/example/project/issues/42").json()
+    assert data["body"] == "High CPU"
+    assert data["category"] == "performance_issue"
+    assert "GitHub issue" in client.get("/").text

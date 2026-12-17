@@ -32,10 +32,49 @@ footer{margin-bottom:40px}#meta{margin-right:auto;overflow-wrap:anywhere}#downlo
 #brief{margin:12px 0;color:#404568}#brief:empty{display:none}
 #steps div{border-top:3px solid #c8c6f4}#status.ok + div{color:#126449}
 #output{min-height:220px}#tabs{border-bottom:1px solid #e4e6ed;padding-bottom:8px}
+
+[hidden]{display:none!important}
+#modes{margin-top:22px;gap:6px}
+#modes button{border:none;background:transparent;color:#535a75}
+#modes [aria-pressed=true],#fetchIssue,#analyze{background:#5745d9;color:white}
+#link{flex:1;min-width:180px;margin:0}
+#example{border:0;color:#5141c0;padding:8px 0;font-size:13px}
+#notice{margin:4px 0;overflow-wrap:anywhere}
+#report{margin-top:20px}
+#description{display:block;width:100%;font:400 14px/1.5 system-ui;border:1px solid #d6d9e6;border-radius:8px;margin-top:6px;padding:10px;resize:vertical}
+#findings{white-space:pre-wrap;overflow-wrap:anywhere}
+#analyze{margin-top:15px;width:100%}
 </style>
 <header><nav><strong><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5745d9"/><path d="M8 18l7 7 13-15M8 11l5 5" stroke="white" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>Proofline</strong>
 <a href="/docs">API docs</a><a href="https://github.com/janhavimitre110-bit/proofline/pull/1">Draft PR #1 ↗</a></nav></header>
-<main><h1>Repair lab</h1><p>Choose a Python example, reproduce the failure and compare the fix against three controls.</p>
+<main><div class="row" id="modes">
+<button aria-pressed="true" id="lab">Repair lab</button>
+<button aria-pressed="false" id="issues">GitHub issue</button>
+</div>
+<div id="issueView" hidden>
+<h1>Issue triage</h1>
+<p>Read a public issue and classify it locally. Repository files stay on GitHub.</p>
+<article>
+<form id="lookup">
+<label for="link">Public GitHub issue URL</label>
+<div class="row"><input type="url" required id="link" placeholder="https://github.com/owner/repository/issues/123">
+<button id="fetchIssue">Fetch issue →</button></div>
+</form>
+<button id="example">Use example · psf/requests #1</button>
+<p role="status" id="notice"></p>
+</article>
+<section id="report" hidden>
+<article><h2>Report</h2><a id="original" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+<label>Title<input id="subject" maxlength="200"></label>
+<label>Description<textarea id="description" rows="9" maxlength="10000"></textarea></label>
+<small>Remove sensitive details first. Analysis sends the displayed title and description to Google and uses Gemini quota.</small>
+<button id="analyze">Analyze with Gemini →</button>
+</article>
+<article><h2>Findings</h2><p id="classification"></p>
+<div id="findings" aria-live="polite"></div></article>
+</section></div>
+<div id="labView">
+<h1>Repair lab</h1><p>Choose a Python example, reproduce the failure and compare the fix against three controls.</p>
 <section><article><h2>Test case</h2>
 <form id="form"><fieldset style="border:0;margin:0;padding:0" id="fields">
 <label>Scenario<select id="scenario"><option value="checkout">01 · Checkout discount</option><option value="expiry">02 · Token expiry</option><option value="calendar">03 · Leap day</option></select></label>
@@ -47,7 +86,7 @@ footer{margin-bottom:40px}#meta{margin-right:auto;overflow-wrap:anywhere}#downlo
 <article><div class="row"><h2 style="margin:0 auto 0 0">Run evidence</h2><span id="status" role="status"></span></div>
 <div id="steps"></div><div id="tabs"></div><pre id="output"></pre>
 <div class="row"><small id="meta"></small><a id="download" download="proofline-run.json" hidden>Download JSON ↓</a></div></article></section>
-<footer><small>Demo only · Changes run in a temporary copy. Draft publishing is available for checkout via the CLI.</small></footer></main>
+<footer><small>Demo only · Changes run in a temporary copy. Draft publishing is available for checkout via the CLI.</small></footer></div></main>
 <script>
 const $=id=>document.getElementById(id)
 let data={},url
@@ -95,19 +134,90 @@ $('form').onsubmit=async event=>{
  const input=checkout?{amount:Number($('amount').value),discount:Number($('discount').value)}:{scenario,ai}
  render('Running…',['…','…','…'],{Progress:'Waiting for the regression tests to finish…'},'')
  try{
+ const started=performance.now()
  const response=await fetch(urlPath,{method:'POST',headers:{'Content-Type':'application/json'},body:checkout?JSON.stringify(input):undefined})
  const r=await response.json()
  if(!response.ok)throw Error(typeof r.detail==='string'?r.detail:'Check the selected inputs.')
  const summary=s=>s?.trim().split('\n').pop().split(' in ')[0]||'Skipped'
+ const elapsed_ms=Math.round(performance.now()-started)
  const views={}
  if(r.patch)views.Patch=r.patch
  views.Test=r.test;views.Logs=[r.baseline,r.log,r.after].filter(Boolean).join('\n')
  if(r.review)views.Review=JSON.stringify(r.review,null,2)
  if(r.draft)views['PR preview']=r.draft.body
- render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?(checkout?'Crash found':'Wrong result'):'Passed',summary(r.after)],views,r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
- url=URL.createObjectURL(new Blob([JSON.stringify({input,...r},null,2)],{type:'application/json'}))
+ render(r.verified?'Verified':r.reproduced?'Rejected':'No crash',[summary(r.baseline),r.reproduced?(checkout?'Crash found':'Wrong result'):'Passed',summary(r.after)],views,(elapsed_ms/1000).toFixed(2)+' s · '+r.runner+' · '+(r.model||'No model call'),r.verified?'ok':r.reproduced?'error':'')
+ url=URL.createObjectURL(new Blob([JSON.stringify({input,elapsed_ms,...r},null,2)],{type:'application/json'}))
  $('download').href=url;$('download').hidden=false
  }catch(e){render('Stopped',['—','—','—'],{Error:e.message},'Check your server configuration','error')}
  finally{$('fields').disabled=false}
+}
+for(const mode of ['lab','issues']){
+ $(mode).onclick=()=>{
+  $('issueView').hidden=mode!=='issues'
+  $('labView').hidden=mode!=='lab'
+  for(const name of ['lab','issues'])$(name).setAttribute('aria-pressed',name===mode)
+ }
+}
+function clearReport(){
+ $('notice').textContent=''
+ $('report').hidden=true
+ $('findings').replaceChildren()
+}
+$('link').oninput=clearReport
+$('example').onclick=()=>{
+ clearReport()
+ $('link').value='https://github.com/psf/requests/issues/1'
+}
+async function requestJSON(path,opts){
+ const response=await fetch(path,opts)
+ const r=await response.json()
+ if(!response.ok)throw Error(typeof r.detail==='string'?r.detail:'Check the issue URL and text length.')
+ return r
+}
+function lockIssue(value){
+ for(const name of ['link','fetchIssue','example','subject','description','analyze'])$(name).disabled=value
+}
+function resetAnalysis(){
+ $('findings').textContent='Optional analysis suggests a cause, a fix and a regression test. No code will run.'
+}
+for(const name of ['subject','description'])$(name).oninput=resetAnalysis
+$('lookup').onsubmit=async event=>{
+ event.preventDefault()
+ clearReport()
+ const match=$('link').value.trim().match(/^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/issues\/([1-9]\d*)\/?(?:[?#].*)?$/i)
+ if(!match||['.','..'].includes(match[2])){
+  $('notice').textContent='Use a public github.com issue URL ending in /issues/123.'
+  return
+ }
+ const path=match[1]+'/'+match[2]+'/issues/'+match[3]
+ lockIssue(true)
+ $('notice').textContent='Reading issue…'
+ try{
+  const r=await requestJSON('/github/'+path)
+  $('original').href='https://github.com/'+path
+  $('subject').value=r.title
+  $('description').value=r.body
+  $('classification').textContent='Original report · '+r.category.replaceAll('_',' ')
+  $('notice').textContent='Fetched '+path+' · No model call'
+  resetAnalysis()
+  $('report').hidden=false
+ }catch(e){$('notice').textContent=e.message}
+ finally{lockIssue(false)}
+}
+$('analyze').onclick=async()=>{
+ const input={title:$('subject').value.trim(),body:$('description').value}
+ const panel=$('findings')
+ if(!input.title){panel.textContent='Enter a title first.';return}
+ lockIssue(true)
+ panel.textContent='Analyzing report…'
+ try{
+  const r=await requestJSON('/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)})
+  panel.textContent=r.model+' · Unverified suggestions'
+  for(const [key,label] of Object.entries({likely_cause:'Likely cause',suggested_fix:'Suggested fix',regression_test:'Regression test'})){
+   const h=document.createElement('h3'),p=document.createElement('p')
+   h.textContent=label;p.textContent=r.analysis[key];panel.append(h,p)
+  }
+ }catch(e){panel.textContent=e.message}
+ finally{lockIssue(false)}
 }
 </script></html>

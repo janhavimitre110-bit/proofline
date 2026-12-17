@@ -78,3 +78,6 @@ Open http://127.0.0.1:8000/ after starting Uvicorn. Run the 100% case, inspect t
 
 ## Boundary examples
 Select Token expiry or Leap day in the dashboard. POST /cases/expiry checks the exact 60-second expiration boundary. POST /cases/calendar checks day 29 against a supplied month length of 29. The example does not compute leap years. Each uses three passing controls and a failing assertion. Add ?ai=true to request one comparison operator from Gemini with Docker enabled. Only a passing repair yields a diff. The runner stages each example as checkout.py for compatibility with the existing Docker image, so the internal test imports use that alias. The diff shows the actual example path. Draft publishing remains checkout-only.
+
+## Public issue triage
+Open GitHub issue, paste a public issue URL or choose the example, then click Fetch issue. Proofline retrieves the title and description from GitHub and classifies them locally. Edit sensitive details out of both fields before choosing Analyze with Gemini. Suggestions are unverified. This tab does not run the remote repository or publish changes. Repair lab remains limited to bundled examples. Downloaded repair evidence includes elapsed_ms measured by the browser for the request.

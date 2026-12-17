@@ -40,3 +40,6 @@ Codex GPT-6 (effort unavailable) added a FastAPI-served dashboard. The root rout
 
 ## Three dashboard scenarios
 Developer screenshot confirmed a verified Gemini checkout run in the dashboard. Codex GPT-6 (effort unavailable) added token expiry and last-day validation. Three initial route tests failed. In Chromium all three local rule repairs showed three controls and four passing checks after repair. Cloud python -m pytest -q reported 55 passed and two Docker-only skips. Docker mode passed the four boundary tests including a simulated wrong operator. Live Gemini results for the two new examples remain unverified.
+
+## GitHub issue dashboard
+Developer screenshot confirms the Gemini Docker leap-day repair with four passing checks. Codex GPT-6 (effort unavailable) exposed the public issue body and added an editable preview. The new API test failed before implementation. Cloud python -m pytest -q passed 56 with two Docker-only skips and one warning. Chromium fetched psf/requests #1 live. A simulated analysis request confirmed that edited text was sent only after explicit selection. Live Gemini analysis from the new tab remains untested.
